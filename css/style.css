@@ -1,0 +1,313 @@
+/* =========================================================================
+   ITB SOSTENIBLE - FULL D'ESTILS DEFINITIU (FASE 3)
+   ========================================================================= */
+
+/* --- 1. VARIABLES GLOBALS --- */
+:root {
+    --bg-color: #f3f4f6; /* Fons gris molt claret */
+    --card-bg: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --primary: #1e3a8a; /* Blau fosc ITB */
+    --primary-hover: #1e40af;
+    --eco-green: #10b981; /* Verd sostenibilitat */
+    --eco-green-hover: #059669;
+    --border-color: #e5e7eb;
+    --radius: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* --- 2. BASE I ANIMACIONS --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    animation: fadeIn 0.6s ease-out; /* Efecte d'entrada suau */
+}
+
+/* --- 3. NAVEGACIÓ (Ara és Sticky!) --- */
+.navbar {
+    background-color: var(--card-bg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 5%;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 100; /* Sempre per sobre de la resta */
+}
+.navbar .logo {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--eco-green);
+    letter-spacing: -0.5px;
+}
+.navbar a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-left: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+.navbar a:hover, .navbar a.active {
+    background-color: #ecfdf5;
+    color: var(--eco-green);
+}
+
+/* --- 4. CAPÇALERA DE PÀGINA --- */
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+.page-header h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+    letter-spacing: -1px;
+}
+.page-header p {
+    color: var(--text-muted);
+    font-size: 1.15rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* --- 5. TARGETES PRINCIPALS --- */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 2rem;
+    border: 1px solid var(--border-color);
+    margin-bottom: 2rem;
+}
+.card-header {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+}
+.card-header h3 {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--primary);
+}
+.card-header p {
+    margin: 0.4rem 0 0 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* --- 6. FORMULARI I INPUTS --- */
+.grid-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+.input-group {
+    display: flex;
+    flex-direction: column;
+}
+.input-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+}
+.input-group input {
+    padding: 0.8rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    background-color: #f9fafb;
+}
+.input-group input:focus {
+    outline: none;
+    border-color: var(--eco-green);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+}
+
+/* --- 7. BOTONS --- */
+.botons-accio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1rem;
+}
+.btn {
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+.btn-green { background: var(--eco-green); color: white; }
+.btn-green:hover { background: var(--eco-green-hover); transform: translateY(-3px); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); }
+
+.btn-outline { background: transparent; color: var(--text-muted); border: 2px solid #d1d5db; }
+.btn-outline:hover { background: #f3f4f6; color: var(--text-main); border-color: #9ca3af; }
+
+/* --- 8. TARGETES DE RESULTATS (Els 8 càlculs) --- */
+.resultats-section {
+    margin-top: 3.5rem;
+}
+#titol-resultats {
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 2rem;
+    font-size: 1.8rem;
+}
+.grid-8 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+.result-card {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--primary);
+    transition: all 0.3s ease; /* Transició per al hover */
+}
+.result-card:hover {
+    transform: translateY(-5px); /* S'aixeca al passar el ratolí */
+    box-shadow: var(--shadow-lg);
+}
+.result-card.highlight {
+    border-left: 5px solid var(--eco-green);
+    background: #f0fdf4;
+}
+.result-card h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.result-card .value {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.1;
+}
+.result-card .value span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-left: 4px;
+}
+.result-card small {
+    display: block;
+    margin-top: 0.8rem;
+    color: #9ca3af;
+    font-size: 0.85rem;
+}
+
+/* --- 9. TAULA DEL PLA D'ACCIÓ (Pàgina Recomanacions) --- */
+.table-responsive {
+    overflow-x: auto;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.03);
+}
+.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+    background-color: white;
+}
+.styled-table thead tr {
+    background-color: var(--primary);
+    color: #ffffff;
+    text-align: left;
+}
+.styled-table th, .styled-table td {
+    padding: 16px 20px;
+}
+.styled-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+.styled-table tbody tr:nth-of-type(even) {
+    background-color: #f9fafb;
+}
+.styled-table tbody tr:hover {
+    background-color: #f3f4f6; /* Il·lumina la fila al passar el ratolí */
+}
+.styled-table tbody tr:last-of-type {
+    border-bottom: 2px solid var(--primary);
+}
+
+/* --- 10. ETIQUETES (Badges per als %) --- */
+.badge {
+    padding: 0.4em 0.8em;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85em;
+    color: white;
+    display: inline-block;
+    text-align: center;
+    min-width: 55px;
+    box-shadow: var(--shadow-sm);
+}
+.badge-blue { background-color: #3b82f6; }
+.badge-orange { background-color: #f59e0b; }
+.badge-green { background-color: var(--eco-green); }
+
+/* --- 11. ADAPTACIÓ A MÒBILS (Responsiveness) --- */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        padding: 1rem;
+    }
+    .navbar .links {
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    .navbar a { margin: 0; }
+
+    .page-header h1 { font-size: 1.8rem; }
+
+    .botons-accio { flex-direction: column; }
+    .btn { width: 100%; }
+
+    .grid-8 { grid-template-columns: 1fr; } /* Al mòbil, 1 columna per als resultats */
+}
