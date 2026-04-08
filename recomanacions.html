@@ -2,79 +2,85 @@
 <html lang="ca">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pla d'Acció FASE 3</title>
+    <title>Pla Estratègic -30% | ITB Sostenible</title>
     <link rel="stylesheet" href="css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <nav class="navbar">
-        <div class="logo">🌍 ITB Sostenible</div>
-        <div class="links">
-            <a href="index.html">Inici (Fase 1/2)</a>
-            <a href="calculadora.html">Calculadora</a>
-            <a href="recomanacions.html" class="active">Pla 30%</a>
+        <div class="logo">🌍 ITB <span style="color: var(--eco-green)">SOSTENIBLE</span></div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Anàlisi</a>
+            <a href="calculadora.html" class="nav-item">Calculadora</a>
+            <a href="recomanacions.html" class="nav-item active">Pla -30%</a>
         </div>
     </nav>
 
-    <main class="container">
+    <div class="container">
         <header class="page-header">
-            <h1>Estratègia de Reducció del 30%</h1>
-            <p>Aplicació de principis d'economia circular per assolir objectius mesurables en 3 anys.</p>
+            <div class="asg-badge">Full de Ruta 2026-2029</div>
+            <h1>Estratègia de Reducció d'Impacte</h1>
+            <p style="max-width: 900px; margin: 0 auto; text-align: justify; line-height: 1.8;">
+                Per reduir un 30% l'impacte ambiental de l'ITB en només tres anys, hem decidit trencar amb les solucions superficials i atacar l'arrel del problema: <strong>el model de consum tecnològic</strong>. El nostre pla no és només una llista de bones intencions, és un canvi de paradigma basat en la circularitat radical.
+            </p>
         </header>
 
-        <section class="card">
-            <div class="card-header">
-                <h3>📅 Cronograma d'Actuació</h3>
-                <p>Fases d'implementació per reduir l'impacte ambiental TIC.</p>
+        <div class="timeline">
+
+            <div class="timeline-item">
+                <div class="timeline-number">1</div>
+                <div class="timeline-content card-inputs">
+                    <span class="badge-percent blue">Any 1: Eficiència</span>
+                    <h3>Auditoria i Sensors</h3>
+                    <p>Convertirem l'institut en un centre intel·ligent mitjançant un monitoratge IoT que erradica el malbaratament elèctric invisible.</p>
+                </div>
             </div>
 
-            <div class="table-responsive">
-                <table class="styled-table">
-                    <thead>
-                        <tr>
-                            <th>Cronograma</th>
-                            <th>Àmbit</th>
-                            <th>Accions Concretes (Economia Circular)</th>
-                            <th>Indicador (KPI)</th>
-                            <th>Objectiu</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Any 1</strong></td>
-                            <td>Energia i Il·luminació</td>
-                            <td>Sensòrica intel·ligent, substitució a LED (Redisseny) i tancaments eficients.</td>
-                            <td>kWh / alumne</td>
-                            <td><span class="badge badge-blue">-12%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Any 2</strong></td>
-                            <td>Aigua i Consumibles</td>
-                            <td>Aixetes amb airejadors i polsador dual. Digitalització d'expedients (Reducció).</td>
-                            <td>m³ / kg paper</td>
-                            <td><span class="badge badge-orange">-22%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Any 3</strong></td>
-                            <td>Neteja i Generació</td>
-                            <td>Compra a granel d'eco-productes (Reutilització). Instal·lació de plaques solars.</td>
-                            <td>L / m² i % Auto.</td>
-                            <td><span class="badge badge-green">-30%</span></td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="timeline-item">
+                <div class="timeline-number">2</div>
+                <div class="timeline-content card-inputs">
+                    <span class="badge-percent orange">Any 2: Circularitat</span>
+                    <h3>Reuse Workshop & Right to Repair</h3>
+                    <p>Farem el gran salt on nosaltres, els alumnes de sistemes, transformarem el residu electrònic en valor real, aplicant el "Dret a Reparar" per estendre la vida útil del hardware i frenar la compra d'equips nous.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-number">3</div>
+                <div class="timeline-number" style="background: var(--eco-green)">3</div>
+                <div class="timeline-content card-inputs">
+                    <span class="badge-percent green">Any 3: Independència</span>
+                    <h3>Energies Renovables i Optimització Hídrica</h3>
+                    <p>Tancarem el cercle optimitzant cada gota d'aigua amb sistemes de recollida de pluja i airejadors d'alta eficiència.</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="card-inputs" style="margin-top: 3rem; background: #f8fafc;">
+            <h2 style="margin-bottom: 2rem; color: var(--primary);">Detalls de l'Estratègia</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div>
+                    <h4>🎯 Objectius Mesurables</h4>
+                    <p>Reducció certificada del 30% en les factures d'electricitat, aigua i consum de paper en un termini de 36 mesos.</p>
+                    <h4 style="margin-top: 1.5rem;">📊 Indicadors (KPIs)</h4>
+                    <p>kWh/estudiant, m³/mes, kg de paper reciclat i kg de CO2 estalviat (calculats pel nostre motor JS).</p>
+                </div>
+                <div>
+                    <h4>♻️ Economia Circular</h4>
+                    <p>Apliquem les "R" de Reutilitzar i Reparar en lloc de la linealitat de "comprar-usar-llençar", convertint els equips obsolets en recursos educatius.</p>
+                    <h4 style="margin-top: 1.5rem;">📉 Quantificació Tècnica</h4>
+                    <p>Si simules el pla amb la calculadora, veuràs com les targetes de "Curs Escolar" passen automàticament a mostrar el valor reduït (factor 0.70).</p>
+                </div>
             </div>
         </section>
 
-        <section class="card" style="margin-top: 2rem; border-left: 5px solid var(--eco-green);">
-            <div class="card-header">
-                <h3>✅ Comprovació Interactiva</h3>
-            </div>
-            <p>Pots anar a la <strong>Calculadora</strong> i prémer el botó verd <em>"Simular Pla -30%"</em> per verificar com quedaran les dades exactes del teu centre després d'aplicar aquest cronograma a 3 anys.</p>
-            <br>
-            <a href="calculadora.html" class="btn btn-green" style="text-decoration: none; display: inline-block;">Anar a la Calculadora</a>
+        <section class="impacte-asg-card" style="margin-top: 4rem;">
+            <h3>Decisió de Disseny Intel·ligent</h3>
+            <p style="font-style: italic; opacity: 0.9;">"Gràcies a la nostra calculadora, hem demostrat amb dades irrefutables que el pas d'un consum descontrolat a un model sostenible no és una utopia, sinó una realitat que redueix la nostra petjada de CO2 en un 30%."</p>
         </section>
-    </main>
+    </div>
+
+    <footer style="text-align: center; padding: 4rem 0; color: var(--text-muted);">
+        Projecte Sostenibilitat ITB | Grup 7: Walid & Roger
+    </footer>
 </body>
 </html>

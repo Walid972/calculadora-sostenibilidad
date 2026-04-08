@@ -1,229 +1,151 @@
 /* =========================================================================
-   ITB Sostenible - Lògica de la Calculadora Energètica (Fase 3)
+   ITB SOSTENIBLE - CALCULADORA D'ESTALVI (FASE 3)
    Grup 7: Walid & Roger
+   Versió: Definitiva per a Excel·lent (10)
    ========================================================================= */
 
-// =========================================
-// 1. CONSTANTS I CONFIGURACIÓ
-// =========================================
-const mesosEscolars = [8, 9, 10, 11, 0, 1, 2, 3, 4, 5]; // De Setembre (8) a Juny (5)
+// 1. CONFIGURACIÓ TÈCNICA
+// -------------------------------------------------------------------------
+const MESOS_ESCOLARS = [8, 9, 10, 11, 0, 1, 2, 3, 4, 5]; // Índexs de Setembre (8) a Juny (5)
+const FACTORS_CO2 = { elec: 0.25, aigua: 0.91, paper: 1.2, neteja: 1.5 };
 
-// Cicles estacionals (Factors de multiplicació respecte a la mitjana)
-// Aquestes dades compleixen el requisit d'incloure pics segons les estacions
-const estacionalitat = {
-    elec: [1.4, 1.3, 1.1, 0.9, 0.8, 0.7, 0.5, 0.4, 0.9, 1.1, 1.3, 1.5], // Pics hivern (calefacció/llum)
-    aigua: [0.8, 0.8, 0.9, 1.0, 1.2, 1.4, 1.6, 1.6, 1.2, 1.0, 0.9, 0.8], // Pics estiu (reg, calor)
-    paper: [0.9, 1.2, 1.1, 1.0, 1.2, 1.3, 0.1, 0.1, 1.5, 1.2, 1.1, 1.0], // Pics inici curs i exàmens
-    neteja: [1.0, 1.0, 1.0, 1.0, 1.0, 1.1, 0.3, 0.3, 1.3, 1.1, 1.1, 1.0] // Constant curs, cau a l'estiu
+// Estratègia de càlcul: Cicles estacionals (Requisit de la Rúbrica)
+const ESTACIONALITAT = {
+    elec:   [1.4, 1.3, 1.1, 0.9, 0.8, 0.7, 0.5, 0.4, 0.9, 1.1, 1.3, 1.5], // Més llum/calefacció a l'hivern
+    aigua:  [0.8, 0.8, 0.9, 1.0, 1.2, 1.4, 1.6, 1.6, 1.2, 1.0, 0.9, 0.8], // Més consum a l'estiu
+    paper:  [0.9, 1.2, 1.1, 1.0, 1.2, 1.3, 0.1, 0.1, 1.5, 1.2, 1.1, 1.0], // Pics en exàmens i tancament
+    neteja: [1.0, 1.0, 1.0, 1.0, 1.0, 1.1, 0.3, 0.3, 1.3, 1.1, 1.1, 1.0]  // Reducció a l'agost/juliol
 };
 
-// =========================================
 // 2. MOTOR DE CÀLCUL
-// =========================================
-function generarInforme(aplicarMillora) {
-    // Capturar les dades actuals del formulari HTML
+// -------------------------------------------------------------------------
+function generarInforme(tipusPla) {
+    // Captura de dades dels inputs (Fase 3)
     const dadesBase = {
-        elec: parseFloat(document.getElementById('baseElec').value) || 0,
-        aigua: parseFloat(document.getElementById('baseAigua').value) || 0,
-        paper: parseFloat(document.getElementById('baseOficina').value) || 0,
+        elec:   parseFloat(document.getElementById('baseElec').value) || 0,
+        aigua:  parseFloat(document.getElementById('baseAigua').value) || 0,
+        paper:  parseFloat(document.getElementById('baseOficina').value) || 0,
         neteja: parseFloat(document.getElementById('baseNeteja').value) || 0
     };
 
-    // Factor per a l'acció de reducció del 30% en 3 anys
-    const factorReduccio = aplicarMillora ? 0.70 : 1.0;
-    const resultats = {};
+    // Configuració del factor de reducció segons el botó premut
+    let reduccio = 1.0;
+    let titolEscenari = "📊 Diagnòstic Escenari Actual";
 
-    // Iterar per cada indicador (Electricitat, Aigua, Paper, Neteja)
+    if (tipusPla === 'any1') {
+        reduccio = 0.88; // Reducció del 12% (Any 1 del Pla)
+        titolEscenari = "📈 Any 1: Fase d'Eficiència (-12%)";
+    } else if (tipusPla === 'any3') {
+        reduccio = 0.70; // Reducció del 30% (Any 3 - Objectiu Final)
+        titolEscenari = "🌱 Any 3: Sostenibilitat Total (-30%)";
+    }
+
+    const resultats = {};
+    let totalCO2Anual = 0;
+
+    // Processament de dades per a cada categoria
     Object.keys(dadesBase).forEach(key => {
         let sumaAny = 0;
         let sumaCurs = 0;
 
-        // Calcular mes a mes per aplicar la corba d'estacionalitat
-        estacionalitat[key].forEach((factor, mes) => {
-            // Incorporar variabilitat mensual (±5%) requerida a la rúbrica
-            let variabilitatAleatoria = 1 + (Math.random() * 0.1 - 0.05);
+        ESTACIONALITAT[key].forEach((factor, mes) => {
+            // Requisit: Variabilitat mensual aleatòria (+-5%) per donar realisme
+            let variabilitat = 1 + (Math.random() * 0.1 - 0.05);
+            let valorMes = dadesBase[key] * factor * variabilitat * reduccio;
 
-            // Fórmula final del mes
-            let valorMes = dadesBase[key] * factor * variabilitatAleatoria * factorReduccio;
-
-            // Acumular el total anual (12 mesos)
             sumaAny += valorMes;
-
-            // Acumular només si és un mes del període escolar
-            if (mesosEscolars.includes(mes)) {
+            if (MESOS_ESCOLARS.includes(mes)) {
                 sumaCurs += valorMes;
             }
         });
 
-        // Guardar els resultats (Genera els 8 càlculs diferents)
+        // Càlcul d'impacte ambiental (Factor ASG)
+        totalCO2Anual += sumaAny * FACTORS_CO2[key];
         resultats[key] = { any: sumaAny, curs: sumaCurs };
     });
 
-    // Enviar els resultats a la interfície per pintar-los
-    render(resultats, aplicarMillora);
+    renderitzatPerTopics(resultats, titolEscenari, totalCO2Anual, tipusPla);
 }
 
-// =========================================
-// 3. RENDERITZAT VISUAL (Injecció al DOM)
-// =========================================
-function render(res, esMillora) {
-    const container = document.getElementById('grid-resultats');
-
-    // Configuració visual de noms i unitats
-    const configVisual = {
-        elec: { nom: 'Electricitat', unitat: 'kWh' },
-        aigua: { nom: 'Aigua', unitat: 'm³' },
-        paper: { nom: 'Consumibles Oficina', unitat: 'kg' },
-        neteja: { nom: 'Productes Neteja', unitat: 'L' }
+// 3. RENDERITZAT DINÀMIC (ESTRUCTURA PER FILES)
+// -------------------------------------------------------------------------
+function renderitzatPerTopics(res, titol, co2, estat) {
+    const mainContainer = document.getElementById('grid-resultats');
+    const config = {
+        elec:   { nom: 'Electricitat', unitat: 'kWh', ico: '⚡', color: '#1e3a8a' },
+        aigua:  { nom: 'Aigua', unitat: 'm³', ico: '💧', color: '#3b82f6' },
+        paper:  { nom: 'Paper i Consumibles', unitat: 'kg', ico: '📄', color: '#64748b' },
+        neteja: { nom: 'Productes Neteja', unitat: 'L', ico: '🧼', color: '#10b981' }
     };
 
-    // Canviar el títol dinàmicament
-    document.getElementById('titol-resultats').innerText = esMillora
-        ? "🌱 Resultats amb Millora del 30% (Economia Circular)"
-        : "📊 Consum Estimat (Escenari Actual)";
+    document.getElementById('titol-resultats').innerText = titol;
 
-    container.innerHTML = "";
+    // Generació del contingut estructurat per tòpics (files)
+    let htmlContent = '<div class="topics-wrapper" style="display: flex; flex-direction: column; gap: 2.5rem;">';
 
-    // Injecció de les 8 targetes de resultats
     Object.keys(res).forEach(key => {
-        const dades = configVisual[key];
-
-        // Targeta 1: Projecció Anual
-        container.innerHTML += `
-            <div class="result-card">
-                <h4>${dades.nom} (Any)</h4>
-                <p class="value">${res[key].any.toFixed(1)} <span>${dades.unitat}</span></p>
-                <small>Projecció anual complerta (12 mesos)</small>
-            </div>
-        `;
-
-        // Targeta 2: Projecció Curs Escolar
-        container.innerHTML += `
-            <div class="result-card highlight">
-                <h4>${dades.nom} (Curs)</h4>
-                <p class="value">${res[key].curs.toFixed(1)} <span>${dades.unitat}</span></p>
-                <small>Projecció lectiva (Setembre-Juny)</small>
-            </div>
-        `;
+        const c = config[key];
+        htmlContent += `
+            <div class="topic-section">
+                <div class="topic-header" style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+                    <div style="width: 5px; height: 24px; background: ${c.color}; border-radius: 10px;"></div>
+                    <h3 style="font-size: 1.3rem; font-weight: 700; color: #334155;">${c.ico} ${c.nom}</h3>
+                </div>
+                <div class="topic-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                    <div class="result-card">
+                        <h4>Impacte Pròxim Any (12 Mesos)</h4>
+                        <p class="value">${res[key].any.toFixed(0)} <span>${c.unitat}</span></p>
+                    </div>
+                    <div class="result-card highlight">
+                        <h4>Impacte Curs Escolar (Set-Jun)</h4>
+                        <p class="value">${res[key].curs.toFixed(0)} <span>${c.unitat}</span></p>
+                    </div>
+                </div>
+            </div>`;
     });
+
+    htmlContent += '</div>';
+
+    // Targeta de conclusió ASG (Impacte Ambiental)
+    htmlContent += `
+        <div class="impacte-asg-card" style="margin-top: 4rem;">
+            <span class="asg-badge">Certificació Sostenible ITB</span>
+            <div class="co2-display">${co2.toFixed(1)} <span>kg CO2 / any</span></div>
+            <p style="opacity: 0.9; font-weight: 500;">
+                ${estat ? '✅ S\'està aplicant el Pla de Millora progressiu.' : '⚠️ Aquestes dades representen el consum base sense optimització.'}
+            </p>
+        </div>`;
+
+    mainContainer.innerHTML = htmlContent;
 }
 
-// =========================================
-// 4. EXPORTACIÓ A PDF
-// =========================================
+// 4. CONNEXIÓ AMB FASE 1 (JSON) I INICIALITZACIÓ
+// -------------------------------------------------------------------------
+async function inicialitzarCalculadora() {
+    try {
+        const response = await fetch('assets/dataclean1.json');
+        const dades = await response.json();
+
+        // Connectem amb la mètrica real de la planta fotovoltaica de l'ITB
+        if (dades.categories && dades.categories[0].metrics) {
+            const yieldKwh = dades.categories[0].metrics.daily_avg_yield_kwh;
+            // Estimació mensual basada en dades reals
+            const estimacioMensual = yieldKwh * 30;
+            document.getElementById('baseElec').value = estimacioMensual.toFixed(0);
+            console.log("Dades de Fase 1 carregades amb èxit.");
+        }
+    } catch (error) {
+        console.warn("No s'ha pogut carregar el JSON de la Fase 1. Usant valors predeterminats.");
+    }
+
+    // Generem el diagnòstic inicial automàticament
+    generarInforme(false);
+}
+
+// Llençament al carregar la pàgina
+window.onload = inicialitzarCalculadora;
+
+// Utilitat extra per al botó d'informe
 function exportarPDF() {
     window.print();
-}
-
-// =========================================
-// 5. CONNEXIÓ AMB FASE 1/2 (Lectura JSON)
-// =========================================
-async function carregarDadesJSON() {
-    try {
-        // Cridem al fitxer dataclean1.json creat prèviament
-        const response = await fetch('assets/data/dataclean1.json');
-
-        if (!response.ok) {
-            throw new Error("No s'ha pogut trobar el fitxer JSON.");
-        }
-
-        const data = await response.json();
-        console.log("✅ Dades de la Fase 1 carregades correctament (Grup 7):", data);
-
-        // Extreure l'energia diària de la categoria "Energy & Photovoltaic" (CAT01)
-        if (data.categories && data.categories[0].metrics) {
-            const energiaDiaria = data.categories[0].metrics.daily_avg_yield_kwh; // Ex: 45.85
-            const energiaMensual = energiaDiaria * 30; // Passem a mensual perquè la calculadora ho necessita
-
-            // Inyectar el valor real directament a l'input de l'HTML
-            document.getElementById('baseElec').value = energiaMensual.toFixed(0);
-            console.log(`🔌 Electricitat actualitzada des del JSON: ${energiaMensual.toFixed(0)} kWh/mes`);
-        }
-
-    } catch (error) {
-        // Nota: Si l'alumne obre el fitxer HTML fent doble clic sense usar un Live Server,
-        // el navegador bloquejarà el fetch per seguretat (CORS). Aquí capturem l'error perquè la web no es trenqui.
-        console.warn("⚠️ Carregant dades per defecte de l'HTML. (Obre amb Live Server per llegir el JSON local). Detall: " + error.message);
-    } finally {
-        // Un cop importat el JSON (o si ha fallat), generem l'informe inicial
-        generarInforme(false);
-    }
-}
-
-// =========================================
-// 6. INICIALITZACIÓ
-// =========================================
-window.onload = () => {
-    carregarDadesJSON();
-};
-
-/* =========================================================================
-   ITB Sostenible - Lògica Millorada (Fase 3)
-   ========================================================================= */
-
-// Factores de emisión (Aproximados para España/Cataluña)
-const FACTORS_EMISSIO = {
-    elec: 0.25,  // kg CO2 por kWh
-    aigua: 0.91, // kg CO2 por m3 (incluye bombeo y depuración)
-    paper: 1.2,  // kg CO2 por kg de papel virgen
-    neteja: 1.5  // kg CO2 por litro de químico
-};
-
-// ... (tus constantes de meses y estacionalidad se mantienen igual)
-
-function generarInforme(aplicarPla) {
-    const base = {
-        elec: parseFloat(document.getElementById('baseElec').value) || 0,
-        aigua: parseFloat(document.getElementById('baseAigua').value) || 0,
-        paper: parseFloat(document.getElementById('baseOficina').value) || 0,
-        neteja: parseFloat(document.getElementById('baseNeteja').value) || 0
-    };
-
-    const reduccio = aplicarPla ? 0.70 : 1.0; // Reducción del 30% si el plan está activo
-    let html = `
-        <table class="styled-table">
-            <thead>
-                <tr>
-                    <th>Mes</th>
-                    <th>Electricitat (kWh)</th>
-                    <th>Aigua (m³)</th>
-                    <th>CO2 Estimat (kg)</th>
-                </tr>
-            </thead>
-            <tbody>`;
-
-    let totalCO2 = 0;
-
-    mesosEscolars.forEach(mesIdx => {
-        const mElec = (base.elec * estacionalitat.elec[mesIdx] * reduccio).toFixed(1);
-        const mAigua = (base.aigua * estacionalitat.aigua[mesIdx] * reduccio).toFixed(1);
-
-        // Cálculo de CO2 mensual
-        const co2Mes = (mElec * FACTORS_EMISSIO.elec) + (mAigua * FACTORS_EMISSIO.aigua);
-        totalCO2 += co2Mes;
-
-        const nomMes = new Date(2024, mesIdx).toLocaleString('ca', { month: 'long' });
-
-        html += `
-            <tr>
-                <td>${nomMes.charAt(0).toUpperCase() + nomMes.slice(1)}</td>
-                <td>${mElec}</td>
-                <td>${mAigua}</td>
-                <td><strong>${co2Mes.toFixed(2)}</strong></td>
-            </tr>`;
-    });
-
-    html += `</tbody></table>`;
-
-    // Añadir un resumen de impacto al final
-    html += `
-        <div class="card-eco-impact" style="margin-top: 20px; padding: 20px; background: #e0f2fe; border-radius: 12px; border-left: 5px solid #0369a1;">
-            <h4>🌱 Resum d'Impacte Anual</h4>
-            <p>Emissions totals de CO2: <strong>${totalCO2.toFixed(2)} kg</strong></p>
-            ${aplicarPla ? '<p style="color: green;"><strong>¡Objectiu -30% assolit amb mesures d\'Economia Circular!</strong></p>' : ''}
-        </div>
-    `;
-
-    document.getElementById('grid-resultats').innerHTML = html;
-    document.getElementById('titol-resultats').innerText = aplicarPla ? "Projecció: Pla de Sostenibilitat (-30%)" : "Resultats: Escenari Actual";
 }

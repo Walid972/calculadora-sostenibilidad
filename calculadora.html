@@ -2,66 +2,55 @@
 <html lang="ca">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora Energètica - ITB Sostenible</title>
+    <title>ITB Sostenible | Calculadora</title>
     <link rel="stylesheet" href="css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <nav class="navbar">
-        <div class="logo">🌍 ITB Sostenible</div>
-        <div class="links">
-            <a href="index.html">Inici</a>
-            <a href="calculadora.html" class="active">Calculadora</a>
-            <a href="recomanacions.html">Pla 30%</a>
+        <div class="logo">🌍 ITB <span style="color: var(--eco-green)">SOSTENIBLE</span></div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Anàlisi</a>
+            <a href="calculadora.html" class="nav-item active">Calculadora</a>
+            <a href="recomanacions.html" class="nav-item">Pla -30%</a>
         </div>
     </nav>
 
-    <main class="container">
+    <div class="container">
         <header class="page-header">
-            <h1>Calculadora d'Impacte Ambiental</h1>
-            <p>Projecta el consum i la teva petjada de CO2 basant-te en dades reals de l'ITB.</p>
+            <h1>Calculadora d'Estalvi</h1>
+            <p>Simula l'impacte del nostre pla d'acció sobre el consum mensual.</p>
         </header>
 
-        <section class="configuracio">
-            <div class="card card-input">
-                <div class="card-header">
-                    <h3>📊 Paràmetres de Consum (Mes base)</h3>
-                    <p>Valors mensuals estimats per a l'auditoria ASG.</p>
+        <section class="card-inputs">
+            <div class="grid-inputs">
+                <div class="input-group">
+                    <label>⚡ Electricitat (kWh)</label>
+                    <input type="number" id="baseElec" value="1200">
                 </div>
-
-                <div class="grid-inputs">
-                    <div class="input-group">
-                        <label for="baseElec">Electricitat (kWh)</label>
-                        <input type="number" id="baseElec" value="1200">
-                    </div>
-                    <div class="input-group">
-                        <label for="baseAigua">Aigua (m³)</label>
-                        <input type="number" id="baseAigua" value="150">
-                    </div>
-                    <div class="input-group">
-                        <label for="baseOficina">Paper (kg)</label>
-                        <input type="number" id="baseOficina" value="40">
-                    </div>
-                    <div class="input-group">
-                        <label for="baseNeteja">Químics Neteja (L)</label>
-                        <input type="number" id="baseNeteja" value="25">
-                    </div>
+                <div class="input-group">
+                    <label>💧 Aigua (m³)</label>
+                    <input type="number" id="baseAigua" value="150">
                 </div>
-
-                <div class="botons-accio">
-                    <button onclick="generarInforme(false)" class="btn btn-primary">📉 Escenari Actual</button>
-                    <button onclick="generarInforme(true)" class="btn btn-green">🌱 Pla de Sostenibilitat (-30%)</button>
+                <div class="input-group">
+                    <label>📄 Paper (kg)</label>
+                    <input type="number" id="baseOficina" value="40">
                 </div>
+                <div class="input-group">
+                    <label>🧼 Neteja (L)</label>
+                    <input type="number" id="baseNeteja" value="20">
+                </div>
+            </div>
+            <div class="botons-container">
+                <button onclick="generarInforme(false)" class="btn btn-base">Escenari Actual</button>
+                <button onclick="generarInforme('any1')" class="btn btn-any1">Any 1 (-12%)</button>
+                <button onclick="generarInforme('any3')" class="btn btn-any3">Any 3 (-30%)</button>
             </div>
         </section>
 
-        <section class="resultats-section">
-            <h2 id="titol-resultats">Resultats de l'Anàlisi</h2>
-            <div id="grid-resultats">
-                </div>
-        </section>
-    </main>
+        <h2 id="titol-resultats" style="margin-bottom: 2rem;">Resultats del Diagnòstic</h2>
+        <div id="grid-resultats">
+            </div>
+    </div>
 
     <script src="js/calculadora.js"></script>
 </body>
