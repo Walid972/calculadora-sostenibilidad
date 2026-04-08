@@ -156,3 +156,74 @@ async function carregarDadesJSON() {
 window.onload = () => {
     carregarDadesJSON();
 };
+
+/* =========================================================================
+   ITB Sostenible - Lògica Millorada (Fase 3)
+   ========================================================================= */
+
+// Factores de emisión (Aproximados para España/Cataluña)
+const FACTORS_EMISSIO = {
+    elec: 0.25,  // kg CO2 por kWh
+    aigua: 0.91, // kg CO2 por m3 (incluye bombeo y depuración)
+    paper: 1.2,  // kg CO2 por kg de papel virgen
+    neteja: 1.5  // kg CO2 por litro de químico
+};
+
+// ... (tus constantes de meses y estacionalidad se mantienen igual)
+
+function generarInforme(aplicarPla) {
+    const base = {
+        elec: parseFloat(document.getElementById('baseElec').value) || 0,
+        aigua: parseFloat(document.getElementById('baseAigua').value) || 0,
+        paper: parseFloat(document.getElementById('baseOficina').value) || 0,
+        neteja: parseFloat(document.getElementById('baseNeteja').value) || 0
+    };
+
+    const reduccio = aplicarPla ? 0.70 : 1.0; // Reducción del 30% si el plan está activo
+    let html = `
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Mes</th>
+                    <th>Electricitat (kWh)</th>
+                    <th>Aigua (m³)</th>
+                    <th>CO2 Estimat (kg)</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+    let totalCO2 = 0;
+
+    mesosEscolars.forEach(mesIdx => {
+        const mElec = (base.elec * estacionalitat.elec[mesIdx] * reduccio).toFixed(1);
+        const mAigua = (base.aigua * estacionalitat.aigua[mesIdx] * reduccio).toFixed(1);
+
+        // Cálculo de CO2 mensual
+        const co2Mes = (mElec * FACTORS_EMISSIO.elec) + (mAigua * FACTORS_EMISSIO.aigua);
+        totalCO2 += co2Mes;
+
+        const nomMes = new Date(2024, mesIdx).toLocaleString('ca', { month: 'long' });
+
+        html += `
+            <tr>
+                <td>${nomMes.charAt(0).toUpperCase() + nomMes.slice(1)}</td>
+                <td>${mElec}</td>
+                <td>${mAigua}</td>
+                <td><strong>${co2Mes.toFixed(2)}</strong></td>
+            </tr>`;
+    });
+
+    html += `</tbody></table>`;
+
+    // Añadir un resumen de impacto al final
+    html += `
+        <div class="card-eco-impact" style="margin-top: 20px; padding: 20px; background: #e0f2fe; border-radius: 12px; border-left: 5px solid #0369a1;">
+            <h4>🌱 Resum d'Impacte Anual</h4>
+            <p>Emissions totals de CO2: <strong>${totalCO2.toFixed(2)} kg</strong></p>
+            ${aplicarPla ? '<p style="color: green;"><strong>¡Objectiu -30% assolit amb mesures d\'Economia Circular!</strong></p>' : ''}
+        </div>
+    `;
+
+    document.getElementById('grid-resultats').innerHTML = html;
+    document.getElementById('titol-resultats').innerText = aplicarPla ? "Projecció: Pla de Sostenibilitat (-30%)" : "Resultats: Escenari Actual";
+}

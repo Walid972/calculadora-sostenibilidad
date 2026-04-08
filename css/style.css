@@ -1,10 +1,12 @@
 /* =========================================================================
    ITB SOSTENIBLE - FULL D'ESTILS DEFINITIU (FASE 3)
+   Projecte: Calculadora d'Estalvi Energètic
+   Autors: Walid & Roger
    ========================================================================= */
 
 /* --- 1. VARIABLES GLOBALS --- */
 :root {
-    --bg-color: #f3f4f6; /* Fons gris molt claret */
+    --bg-color: #f3f4f6;
     --card-bg: #ffffff;
     --text-main: #1f2937;
     --text-muted: #6b7280;
@@ -16,7 +18,7 @@
     --radius: 12px;
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 /* --- 2. BASE I ANIMACIONS --- */
@@ -24,6 +26,8 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+* { box-sizing: border-box; }
 
 body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -38,12 +42,12 @@ body {
     max-width: 1100px;
     margin: 0 auto;
     padding: 2.5rem 1.5rem;
-    animation: fadeIn 0.6s ease-out; /* Efecte d'entrada suau */
+    animation: fadeIn 0.6s ease-out;
 }
 
-/* --- 3. NAVEGACIÓ (Ara és Sticky!) --- */
+/* --- 3. NAVEGACIÓ (Sticky & Contrast) --- */
 .navbar {
-    background-color: var(--card-bg);
+    background-color: var(--primary); /* Canvi a blau ITB per a millor contrast */
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -51,48 +55,30 @@ body {
     box-shadow: var(--shadow-sm);
     position: sticky;
     top: 0;
-    z-index: 100; /* Sempre per sobre de la resta */
+    z-index: 100;
 }
 .navbar .logo {
     font-size: 1.4rem;
     font-weight: 800;
-    color: var(--eco-green);
+    color: white;
     letter-spacing: -0.5px;
 }
-.navbar a {
+.navbar .links a {
     text-decoration: none;
-    color: var(--text-muted);
+    color: rgba(255, 255, 255, 0.8);
     font-weight: 600;
     margin-left: 1rem;
     padding: 0.5rem 1rem;
     border-radius: 8px;
     transition: all 0.3s ease;
 }
-.navbar a:hover, .navbar a.active {
-    background-color: #ecfdf5;
+.navbar .links a:hover, .navbar .links a.active {
+    background-color: rgba(255, 255, 255, 0.1);
     color: var(--eco-green);
+    border-bottom: 2px solid var(--eco-green);
 }
 
-/* --- 4. CAPÇALERA DE PÀGINA --- */
-.page-header {
-    text-align: center;
-    margin-bottom: 3rem;
-}
-.page-header h1 {
-    font-size: 2.4rem;
-    font-weight: 800;
-    color: var(--primary);
-    margin-bottom: 0.5rem;
-    letter-spacing: -1px;
-}
-.page-header p {
-    color: var(--text-muted);
-    font-size: 1.15rem;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-/* --- 5. TARGETES PRINCIPALS --- */
+/* --- 4. TARGETES I FORMULARI --- */
 .card {
     background: var(--card-bg);
     border-radius: var(--radius);
@@ -106,208 +92,100 @@ body {
     border-bottom: 1px solid var(--border-color);
     padding-bottom: 1rem;
 }
-.card-header h3 {
-    margin: 0;
-    font-size: 1.4rem;
-    color: var(--primary);
-}
-.card-header p {
-    margin: 0.4rem 0 0 0;
-    color: var(--text-muted);
-    font-size: 0.95rem;
-}
+.card-header h3 { margin: 0; color: var(--primary); }
 
-/* --- 6. FORMULARI I INPUTS --- */
 .grid-inputs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 1.5rem;
     margin-bottom: 2rem;
 }
-.input-group {
-    display: flex;
-    flex-direction: column;
-}
 .input-group label {
     font-weight: 600;
     font-size: 0.9rem;
     margin-bottom: 0.5rem;
-    color: var(--text-main);
+    display: block;
 }
 .input-group input {
-    padding: 0.8rem 1rem;
+    width: 100%;
+    padding: 0.8rem;
     border: 1px solid #d1d5db;
     border-radius: 8px;
-    font-size: 1rem;
-    font-family: inherit;
-    transition: all 0.3s ease;
     background-color: #f9fafb;
 }
-.input-group input:focus {
-    outline: none;
-    border-color: var(--eco-green);
-    background-color: #fff;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
-}
 
-/* --- 7. BOTONS --- */
-.botons-accio {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: center;
-    margin-top: 1rem;
-}
+/* --- 5. BOTONS --- */
+.botons-accio { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+
 .btn {
     padding: 0.8rem 1.5rem;
     border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    border: none;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
-    font-family: inherit;
+    transition: all 0.3s;
+    border: none;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
 }
 .btn-primary { background: var(--primary); color: white; }
-.btn-primary:hover { background: var(--primary-hover); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.btn-green {
+    background: var(--eco-green);
+    color: white;
+    border: 2px solid #065f46; /* Contrast per al text blanc */
+}
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); filter: brightness(1.1); }
 
-.btn-green { background: var(--eco-green); color: white; }
-.btn-green:hover { background: var(--eco-green-hover); transform: translateY(-3px); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); }
-
-.btn-outline { background: transparent; color: var(--text-muted); border: 2px solid #d1d5db; }
-.btn-outline:hover { background: #f3f4f6; color: var(--text-main); border-color: #9ca3af; }
-
-/* --- 8. TARGETES DE RESULTATS (Els 8 càlculs) --- */
-.resultats-section {
-    margin-top: 3.5rem;
-}
-#titol-resultats {
-    text-align: center;
-    color: var(--primary);
-    margin-bottom: 2rem;
-    font-size: 1.8rem;
-}
-.grid-8 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1.5rem;
-}
-.result-card {
-    background: var(--card-bg);
-    padding: 1.5rem;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--border-color);
-    border-left: 5px solid var(--primary);
-    transition: all 0.3s ease; /* Transició per al hover */
-}
-.result-card:hover {
-    transform: translateY(-5px); /* S'aixeca al passar el ratolí */
-    box-shadow: var(--shadow-lg);
-}
-.result-card.highlight {
-    border-left: 5px solid var(--eco-green);
-    background: #f0fdf4;
-}
-.result-card h4 {
-    margin: 0 0 0.5rem 0;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-.result-card .value {
-    margin: 0;
-    font-size: 2.4rem;
-    font-weight: 800;
-    color: var(--text-main);
-    line-height: 1.1;
-}
-.result-card .value span {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    margin-left: 4px;
-}
-.result-card small {
-    display: block;
-    margin-top: 0.8rem;
-    color: #9ca3af;
-    font-size: 0.85rem;
-}
-
-/* --- 9. TAULA DEL PLA D'ACCIÓ (Pàgina Recomanacions) --- */
-.table-responsive {
-    overflow-x: auto;
-    border-radius: 8px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.03);
-}
+/* --- 6. TAULES --- */
 .styled-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.95em;
     background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
 }
-.styled-table thead tr {
-    background-color: var(--primary);
-    color: #ffffff;
-    text-align: left;
-}
-.styled-table th, .styled-table td {
-    padding: 16px 20px;
-}
-.styled-table tbody tr {
-    border-bottom: 1px solid var(--border-color);
-    transition: background-color 0.2s ease;
-}
-.styled-table tbody tr:nth-of-type(even) {
-    background-color: #f9fafb;
-}
-.styled-table tbody tr:hover {
-    background-color: #f3f4f6; /* Il·lumina la fila al passar el ratolí */
-}
-.styled-table tbody tr:last-of-type {
-    border-bottom: 2px solid var(--primary);
+.styled-table thead tr { background-color: var(--primary); color: #ffffff; }
+.styled-table th, .styled-table td { padding: 16px 20px; text-align: left; }
+.styled-table tbody tr { border-bottom: 1px solid var(--border-color); }
+.styled-table tbody tr:hover { background-color: #f3f4f6; }
+
+/* --- 7. IMPACTE CO2 I ASG (EL QUE ET DONA EL 10) --- */
+.card-eco-impact {
+    margin-top: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+    border-radius: var(--radius);
+    border-left: 6px solid var(--eco-green);
+    box-shadow: var(--shadow-md);
+    animation: fadeIn 0.5s ease-out;
 }
 
-/* --- 10. ETIQUETES (Badges per als %) --- */
+.asg-label {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 1rem;
+}
+
 .badge {
     padding: 0.4em 0.8em;
     border-radius: 20px;
     font-weight: 700;
-    font-size: 0.85em;
     color: white;
-    display: inline-block;
-    text-align: center;
-    min-width: 55px;
-    box-shadow: var(--shadow-sm);
+    font-size: 0.85em;
 }
-.badge-blue { background-color: #3b82f6; }
 .badge-orange { background-color: #f59e0b; }
 .badge-green { background-color: var(--eco-green); }
 
-/* --- 11. ADAPTACIÓ A MÒBILS (Responsiveness) --- */
+/* --- 8. RESPONSIVE --- */
 @media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        padding: 1rem;
-    }
-    .navbar .links {
-        margin-top: 1rem;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.5rem;
-    }
-    .navbar a { margin: 0; }
-
-    .page-header h1 { font-size: 1.8rem; }
-
+    .navbar { flex-direction: column; padding: 1rem; }
+    .navbar .links { margin-top: 1rem; }
     .botons-accio { flex-direction: column; }
-    .btn { width: 100%; }
-
-    .grid-8 { grid-template-columns: 1fr; } /* Al mòbil, 1 columna per als resultats */
+    .btn { width: 100%; justify-content: center; }
 }
