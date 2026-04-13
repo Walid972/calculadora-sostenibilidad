@@ -27,6 +27,7 @@
     --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
     --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --text-muted: #64748b;
 }
 
 /* 2. RESET I BASE */
@@ -50,10 +51,10 @@ body {
     padding: 2rem;
 }
 
-/* 3. NAVEGACIÓ (Estil Modern) */
+/* 3. NAVEGACIÓ (Estil Unificat i Corregit) */
 .navbar {
-    background: rgba(30, 58, 138, 0.95);
-    backdrop-filter: blur(10px);
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
     padding: 1rem 10%;
     display: flex;
     justify-content: space-between;
@@ -61,34 +62,40 @@ body {
     position: sticky;
     top: 0;
     z-index: 1000;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-sm);
 }
 
 .logo {
     font-weight: 800;
     font-size: 1.4rem;
-    color: white;
+    color: var(--primary);
     letter-spacing: -0.5px;
 }
 
 .nav-links {
     display: flex;
-    gap: 2rem;
+    gap: 1rem;
 }
 
 .nav-links a {
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-muted);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.95rem;
     transition: var(--transition);
-    padding: 0.5rem 0;
-    border-bottom: 2px solid transparent;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border-bottom: none;
 }
 
-.nav-links a:hover, .nav-links a.active {
+.nav-links a:hover {
+    background: #f1f5f9;
+    color: var(--primary);
+}
+
+.nav-links a.active {
+    background: var(--primary);
     color: white;
-    border-bottom: 2px solid var(--eco-green);
 }
 
 /* 4. CAPSÇALERA DE PÀGINA */
@@ -157,7 +164,7 @@ body {
     box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
-/* 6. BOTONS (Estil Poliment) */
+/* 6. BOTONS */
 .botons-container {
     display: flex;
     gap: 1rem;
@@ -180,7 +187,7 @@ body {
 
 .btn-base { background: var(--primary); color: white; }
 .btn-any1 { background: var(--primary-light); color: white; }
-.btn-any3 { background: var(--eco-green); color: white; }
+.btn-any3 { background: var(--eco-green); color: white; box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3); }
 
 .btn:hover {
     transform: translateY(-2px);
@@ -188,7 +195,7 @@ body {
     filter: brightness(1.1);
 }
 
-/* 7. GRID DE RESULTATS (8 TARGETES) */
+/* 7. GRID DE RESULTATS */
 .grid-resultats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -203,6 +210,7 @@ body {
     border-bottom: 4px solid var(--primary);
     box-shadow: var(--shadow-sm);
     transition: var(--transition);
+    animation: fadeInUp 0.5s ease forwards;
 }
 
 .result-card.highlight {
@@ -235,7 +243,7 @@ body {
     font-weight: 500;
 }
 
-/* 8. IMPACTE ASG (TARGETA PREMIUM CO2) */
+/* 8. IMPACTE ASG */
 .impacte-asg-card {
     background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #10b981 100%);
     color: white;
@@ -281,82 +289,7 @@ body {
     opacity: 0.8;
 }
 
-/* 9. TAULA DE CRONOGRAMA (RECOMANACIONS) */
-.table-wrapper {
-    background: white;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: var(--shadow-lg);
-}
-
-.styled-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.styled-table thead tr {
-    background-color: #f1f5f9;
-    text-align: left;
-}
-
-.styled-table th, .styled-table td {
-    padding: 1.2rem 1.5rem;
-}
-
-.styled-table tbody tr {
-    border-bottom: 1px solid #e2e8f0;
-    transition: var(--transition);
-}
-
-.styled-table tbody tr:hover {
-    background-color: #f8fafc;
-}
-
-.badge-percent {
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-weight: 800;
-    font-size: 0.85rem;
-}
-
-.badge-percent.blue { background: #dbeafe; color: #1e40af; }
-.badge-percent.orange { background: #ffedd5; color: #9a3412; }
-.badge-percent.green { background: #dcfce7; color: #166534; }
-
-/* 10. ANIMACIONS */
-@keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.result-card { animation: fadeInUp 0.5s ease forwards; }
-
-/* --- MILLORES DE NAVEGACIÓ (NAVBAR) --- */
-.navbar {
-    background: #ffffff !important; /* Passem a un blanc net */
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.logo { color: var(--primary) !important; }
-
-.nav-links a {
-    color: var(--text-muted) !important;
-    padding: 8px 16px !important;
-    border-radius: 8px;
-    border-bottom: none !important; /* Traiem la línia lletja */
-}
-
-.nav-links a:hover {
-    background: #f1f5f9;
-    color: var(--primary) !important;
-}
-
-.nav-links a.active {
-    background: var(--primary);
-    color: white !important;
-}
-
-/* --- DISSENY DE TIMELINE (PLA -30%) --- */
+/* 9. TIMELINE I BADGES */
 .timeline {
     position: relative;
     max-width: 800px;
@@ -405,17 +338,6 @@ body {
     transform: translateX(10px);
 }
 
-.plan-list {
-    margin-top: 1rem;
-    padding-left: 1.2rem;
-    color: var(--text-muted);
-}
-
-.plan-list li {
-    margin-bottom: 0.5rem;
-}
-
-/* --- BADGES MILLORATS --- */
 .badge-percent {
     display: inline-block;
     padding: 4px 12px;
@@ -425,7 +347,71 @@ body {
     margin-bottom: 1rem;
 }
 
-/* Estils per als botons de la calculadora que també surten aquí */
-.btn-any3 {
-    box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+.badge-percent.blue { background: #dbeafe; color: #1e40af; }
+.badge-percent.orange { background: #ffedd5; color: #9a3412; }
+.badge-percent.green { background: #dcfce7; color: #166534; }
+
+/* 10. ANIMACIONS */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================================
+   11. ADAPTACIÓ MÒBIL (RESPONSIVE)
+   ========================================================================= */
+@media (max-width: 768px) {
+    /* Navbar móvil */
+    .navbar {
+        flex-direction: column;
+        padding: 1rem;
+        gap: 1rem;
+    }
+    .nav-links {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .nav-links a {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    /* Espaciados y contenedores */
+    .container {
+        padding: 1rem;
+    }
+    .page-header h1 {
+        font-size: 2rem;
+    }
+    .card-inputs, .impacte-asg-card {
+        padding: 1.5rem;
+    }
+
+    /* Grids a 1 columna */
+    .grid-inputs, .grid-resultats {
+        grid-template-columns: 1fr;
+    }
+    .botons-container {
+        flex-direction: column;
+    }
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Timeline ajustado para móvil */
+    .timeline {
+        padding-left: 40px;
+    }
+    .timeline::before {
+        left: 15px;
+    }
+    .timeline-number {
+        left: -40px;
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
+    }
 }

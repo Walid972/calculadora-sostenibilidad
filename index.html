@@ -11,12 +11,13 @@
     <script>
         tailwind.config = {
             corePlugins: {
-                preflight: false, // Evita conflictes amb style.css
+                preflight: false,
             }
         }
     </script>
 
     <style>
+        /* Estilos específicos solo para las tarjetas de index.html */
         .card-info {
             transition: all 0.3s ease;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -38,19 +39,19 @@
         }
     </style>
 </head>
-<body style="background-color: #f3f4f6; margin: 0; padding: 0; font-family: 'Inter', sans-serif;">
+<body>
 
     <nav class="navbar">
         <div class="logo">🌍 ITB <span style="color: var(--eco-green)">SOSTENIBLE</span></div>
         <div class="nav-links">
-            <a href="index.html" class="nav-item active">Anàlisi</a>
-            <a href="calculadora.html" class="nav-item">Calculadora</a>
-            <a href="recomanacions.html" class="nav-item">Pla -30%</a>
+            <a href="index.html" class="active">Anàlisi</a>
+            <a href="calculadora.html">Calculadora</a>
+            <a href="recomanacions.html">Pla -30%</a>
         </div>
     </nav>
 
     <div class="p-4 md:p-8">
-        <div class="max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden border border-gray-100">
+        <div class="max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden border border-gray-100 mt-4">
 
             <header class="bg-gradient-to-r from-blue-900 to-indigo-800 p-10 text-white text-center">
                 <div class="inline-block bg-green-500/20 text-green-300 px-4 py-1 rounded-full text-sm font-bold mb-4 uppercase tracking-widest">
