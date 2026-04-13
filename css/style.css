@@ -7,20 +7,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-    /* Paleta de colors Corporativa i Ecològica */
-    --primary: #1e3a8a;           /* Blau fosc ITB */
-    --primary-light: #3b82f6;     /* Blau accent */
-    --secondary: #0f172a;         /* Color text títols */
-    --eco-green: #10b981;         /* Verd Sostenibilitat */
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --secondary: #0f172a;
+    --eco-green: #10b981;
     --eco-dark: #065f46;
     --eco-soft: #ecfdf5;
-
-    /* Colors d'estat */
     --warning: #f59e0b;
     --danger: #ef4444;
-    --bg-main: #f8fafc;           /* Fons gris molt suau */
-
-    /* Estètica */
+    --bg-main: #f8fafc;
     --radius-lg: 16px;
     --radius-md: 12px;
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
@@ -31,11 +26,7 @@
 }
 
 /* 2. RESET I BASE */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -51,7 +42,7 @@ body {
     padding: 2rem;
 }
 
-/* 3. NAVEGACIÓ (Estil Unificat i Corregit) */
+/* 3. NAVEGACIÓ */
 .navbar {
     background: #ffffff;
     border-bottom: 1px solid #e2e8f0;
@@ -70,6 +61,10 @@ body {
     font-size: 1.4rem;
     color: var(--primary);
     letter-spacing: -0.5px;
+}
+
+.logo-green {
+    color: var(--eco-green);
 }
 
 .nav-links {
@@ -98,7 +93,7 @@ body {
     color: white;
 }
 
-/* 4. CAPSÇALERA DE PÀGINA */
+/* 4. CAPÇALERA DE PÀGINA */
 .page-header {
     text-align: center;
     margin-bottom: 3rem;
@@ -119,7 +114,7 @@ body {
     margin: 0 auto;
 }
 
-/* 5. TARGETES D'ENTRADA (INPUTS) */
+/* 5. TARGETES D'ENTRADA */
 .card-inputs {
     background: white;
     padding: 2.5rem;
@@ -258,10 +253,8 @@ body {
 .impacte-asg-card::before {
     content: '';
     position: absolute;
-    top: -50px;
-    right: -50px;
-    width: 200px;
-    height: 200px;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
     background: rgba(255,255,255,0.1);
     border-radius: 50%;
 }
@@ -289,7 +282,7 @@ body {
     opacity: 0.8;
 }
 
-/* 9. TIMELINE I BADGES */
+/* 9. TIMELINE */
 .timeline {
     position: relative;
     max-width: 800px;
@@ -300,10 +293,8 @@ body {
 .timeline::before {
     content: '';
     position: absolute;
-    left: 20px;
-    top: 0;
-    width: 4px;
-    height: 100%;
+    left: 20px; top: 0;
+    width: 4px; height: 100%;
     background: #e2e8f0;
     border-radius: 10px;
 }
@@ -315,10 +306,8 @@ body {
 
 .timeline-number {
     position: absolute;
-    left: -52px;
-    top: 0;
-    width: 40px;
-    height: 40px;
+    left: -52px; top: 0;
+    width: 40px; height: 40px;
     background: var(--primary);
     color: white;
     border-radius: 50%;
@@ -330,13 +319,8 @@ body {
     border: 4px solid var(--bg-main);
 }
 
-.timeline-content {
-    transition: var(--transition);
-}
-
-.timeline-content:hover {
-    transform: translateX(10px);
-}
+.timeline-content { transition: var(--transition); }
+.timeline-content:hover { transform: translateX(10px); }
 
 .badge-percent {
     display: inline-block;
@@ -347,21 +331,239 @@ body {
     margin-bottom: 1rem;
 }
 
-.badge-percent.blue { background: #dbeafe; color: #1e40af; }
+.badge-percent.blue  { background: #dbeafe; color: #1e40af; }
 .badge-percent.orange { background: #ffedd5; color: #9a3412; }
-.badge-percent.green { background: #dcfce7; color: #166534; }
+.badge-percent.green  { background: #dcfce7; color: #166534; }
 
 /* 10. ANIMACIONS */
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 /* =========================================================================
-   11. ADAPTACIÓ MÒBIL (RESPONSIVE)
+   11. INDEX.HTML — ANALYSIS PAGE
+   ========================================================================= */
+
+.analysis-wrapper {
+    padding: 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.analysis-card {
+    background: white;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    border: 1px solid #f1f5f9;
+    margin-top: 1rem;
+}
+
+.analysis-header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+    padding: 3rem 2rem;
+    text-align: center;
+    color: white;
+}
+
+.phase-badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.25);
+    color: #6ee7b7;
+    padding: 0.3rem 1rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+.analysis-header h1 {
+    font-size: clamp(1.5rem, 5vw, 2.8rem);
+    font-weight: 900;
+    margin: 0 0 0.75rem 0;
+    color: white;
+}
+
+.analysis-header p {
+    color: #bfdbfe;
+    font-size: 1rem;
+    margin: 0 0 1.5rem 0;
+}
+
+.group-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 0.4rem 1.2rem;
+    border-radius: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: white;
+}
+
+.analysis-body {
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.section-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.icon-blue   { background: #eff6ff; color: #1e40af; }
+.icon-amber  { background: #fef3c7; color: #d97706; }
+.icon-purple { background: #ede9fe; color: #6d28d9; }
+
+.section-title h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0;
+}
+
+/* ESG Grid */
+.esg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+
+.esg-card {
+    padding: 1.5rem;
+    border-radius: 1rem;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.esg-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+.esg-card.env { background: #ecfdf5; border: 1px solid #a7f3d0; }
+.esg-card.soc { background: #eff6ff; border: 1px solid #bfdbfe; }
+.esg-card.gov { background: #f5f3ff; border: 1px solid #ddd6fe; }
+
+.esg-card h3 { font-size: 1rem; font-weight: 800; margin: 0 0 1rem 0; }
+.esg-card.env h3 { color: #065f46; }
+.esg-card.soc h3 { color: #1e40af; }
+.esg-card.gov h3 { color: #4c1d95; }
+
+.esg-card ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.esg-card li { display: flex; gap: 0.5rem; font-size: 0.875rem; line-height: 1.5; }
+.esg-card.env li { color: #064e3b; }
+.esg-card.soc li { color: #1e3a8a; }
+.esg-card.gov li { color: #3b0764; }
+
+/* RAEE */
+.raee-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.5rem;
+    padding: 2rem 1.5rem;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.raee-steps {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+}
+
+.raee-step { flex: 1; text-align: center; }
+
+.step-circle {
+    width: 42px; height: 42px;
+    background: var(--eco-green);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin: 0 auto 0.75rem;
+    transition: transform 0.2s;
+}
+
+.raee-step:hover .step-circle { transform: scale(1.15); }
+.raee-step h4 { font-weight: 800; font-size: 0.95rem; color: #1e293b; margin: 0 0 0.4rem; }
+.raee-step p  { font-size: 0.82rem; color: #64748b; margin: 0; }
+
+/* Table */
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 1rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.comparison-table { width: 100%; border-collapse: collapse; background: white; min-width: 480px; }
+.comparison-table thead { background: #1e293b; color: white; }
+.comparison-table th { padding: 1rem 1.25rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.comparison-table td { padding: 1rem 1.25rem; font-size: 0.875rem; color: #475569; border-bottom: 1px solid #f1f5f9; }
+.comparison-table tr:last-child td { border-bottom: none; }
+.comparison-table tr:hover td { background: #f8fafc; }
+.company-name  { font-weight: 800; color: #1e293b !important; }
+.proposal-cell { background: #fffbeb !important; color: #92400e !important; font-style: italic; }
+
+/* CTA */
+.cta-card {
+    background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);
+    border-radius: 1.5rem;
+    padding: 2.5rem 2rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-card::after { content: '⚡'; position: absolute; top: -10px; right: 20px; font-size: 8rem; opacity: 0.08; }
+.cta-card h3 { font-size: 1.4rem; font-weight: 800; margin: 0 0 1rem; color: white; }
+.cta-card p  { font-size: 1rem; line-height: 1.7; color: #d1fae5; margin: 0 0 1.5rem; }
+
+.cta-btn {
+    display: inline-block;
+    background: white;
+    color: #065f46;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 800;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: background 0.2s;
+}
+
+.cta-btn:hover { background: #ecfdf5; }
+
+.analysis-footer {
+    background: #f8fafc;
+    padding: 1.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* =========================================================================
+   12. RESPONSIVE MÒBIL
    ========================================================================= */
 @media (max-width: 768px) {
-    /* Navbar móvil */
+
+    /* Navbar */
     .navbar {
         flex-direction: column;
         padding: 1rem;
@@ -378,40 +580,28 @@ body {
         font-size: 0.85rem;
     }
 
-    /* Espaciados y contenedores */
-    .container {
-        padding: 1rem;
-    }
-    .page-header h1 {
-        font-size: 2rem;
-    }
-    .card-inputs, .impacte-asg-card {
-        padding: 1.5rem;
-    }
+    /* Contenidors generals */
+    .container { padding: 1rem; }
+    .page-header h1 { font-size: 2rem; }
+    .card-inputs, .impacte-asg-card { padding: 1.5rem; }
+    .grid-inputs, .grid-resultats { grid-template-columns: 1fr; }
+    .botons-container { flex-direction: column; }
+    .btn { width: 100%; justify-content: center; }
+    .co2-display { font-size: 2.5rem; }
 
-    /* Grids a 1 columna */
-    .grid-inputs, .grid-resultats {
-        grid-template-columns: 1fr;
-    }
-    .botons-container {
-        flex-direction: column;
-    }
-    .btn {
-        width: 100%;
-        justify-content: center;
-    }
+    /* Timeline */
+    .timeline { padding-left: 35px; }
+    .timeline::before { left: 15px; }
+    .timeline-number { left: -40px; width: 30px; height: 30px; font-size: 0.9rem; }
 
-    /* Timeline ajustado para móvil */
-    .timeline {
-        padding-left: 40px;
-    }
-    .timeline::before {
-        left: 15px;
-    }
-    .timeline-number {
-        left: -40px;
-        width: 30px;
-        height: 30px;
-        font-size: 0.9rem;
-    }
+    /* Index — Analysis page */
+    .analysis-wrapper { padding: 0.5rem; }
+    .analysis-header { padding: 2rem 1.25rem; }
+    .analysis-body { padding: 1.25rem 1rem; gap: 2rem; }
+    .analysis-card { border-radius: 0.75rem; }
+    .esg-grid { grid-template-columns: 1fr; }
+    .raee-steps { flex-direction: column; gap: 1rem; }
+    .raee-step { display: flex; align-items: flex-start; gap: 1rem; text-align: left; }
+    .step-circle { margin: 0; flex-shrink: 0; }
+    .cta-card { padding: 1.75rem 1.25rem; }
 }
