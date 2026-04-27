@@ -3,14 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Calculator — ITB Sustainable</title>
+    <title>Impact Calculator — ITB Sustainable</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
 <nav class="navbar">
-    <a href="index.html" class="logo">🌍 ITB <span class="logo-accent">SUSTAINABLE</span></a>
+    <a href="index.html" class="logo">
+        <span class="logo-icon">🌍</span>
+        ITB <span class="logo-accent">SUSTAINABLE</span>
+    </a>
     <div class="nav-links">
         <a href="index.html">Analysis</a>
         <a href="calculadora.html" class="active">Calculator</a>
@@ -18,140 +24,197 @@
     </div>
 </nav>
 
-<div class="container">
+<div class="page-wrapper">
 
-    <header class="page-header">
-        <div class="eyebrow">Phase 3 · Live Impact Simulator</div>
-        <h1>Environmental Impact Calculator</h1>
-        <p>Set your baseline consumption, activate reduction measures and watch both charts update instantly.</p>
-    </header>
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="top-bar__left">
+            <div class="eyebrow"><i class="fa-solid fa-bolt-lightning"></i> Phase 3 · Live Simulator</div>
+            <h1 class="top-bar__title">Environmental Impact <span class="h1-accent">Calculator</span></h1>
+        </div>
+        <div class="top-bar__progress">
+            <div class="ps-track-wrap">
+                <div class="ps-track">
+                    <div class="ps-fill" id="progBar"></div>
+                    <div class="ps-target-marker"></div>
+                </div>
+                <div class="ps-track-labels">
+                    <span>0%</span><span style="margin-left:auto">−30% Goal</span>
+                </div>
+            </div>
+        </div>
+        <div class="top-bar__right">
+            <span class="ps-pct" id="progPct">0%</span>
+            <span class="ps-label">reduction</span>
+            <span class="ps-count" id="progFoot">0 / 9 active</span>
+        </div>
+    </div>
 
-    <!--
-        LAYOUT: 3 columns
-        [Left: base inputs + progress]  [Center: charts]  [Right: measures — visually between charts]
-    -->
-    <div class="calc-shell">
+    <!-- YEAR SELECTOR -->
+    <div class="year-selector">
+        <div class="year-selector__label">
+            <i class="fa-solid fa-calendar-days"></i> Simulation Year
+        </div>
+        <div class="year-selector__btns">
+            <button class="year-btn active" data-year="0" onclick="setYear(0)">
+                <span class="year-btn__num">Now</span>
+                <span class="year-btn__sub">Baseline</span>
+            </button>
+            <button class="year-btn" data-year="1" onclick="setYear(1)">
+                <span class="year-btn__num">Year 1</span>
+                <span class="year-btn__sub">2026 · Efficiency</span>
+            </button>
+            <button class="year-btn" data-year="2" onclick="setYear(2)">
+                <span class="year-btn__num">Year 2</span>
+                <span class="year-btn__sub">2027 · Circularity</span>
+            </button>
+            <button class="year-btn" data-year="3" onclick="setYear(3)">
+                <span class="year-btn__num">Year 3</span>
+                <span class="year-btn__sub">2028 · Independence</span>
+            </button>
+        </div>
+        <div class="year-selector__info" id="yearInfo">
+            No measures active — baseline consumption
+        </div>
+    </div>
 
-        <!-- ── LEFT COLUMN: inputs & progress ─────────────────────────── -->
-        <div class="calc-left">
+    <!-- MAIN 3-COLUMN DASHBOARD -->
+    <div class="dashboard">
 
-            <!-- Progress towards −30% -->
-            <div class="progress-card">
-                <div class="prog-top">
+        <!-- LEFT: Electricity Chart -->
+        <div class="dash-col dash-col--left">
+            <div class="chart-card">
+                <div class="chart-card__header">
+                    <div class="chart-card__icon chart-card__icon--elec">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
                     <div>
-                        <div style="font-size:0.6rem;opacity:0.5;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:0.2rem;">Total reduction achieved</div>
-                        <div class="prog-pct" id="progPct">0<sub>%</sub></div>
+                        <div class="chart-card__title">Electricity Consumption</div>
+                        <div class="chart-card__sub">Monthly kWh · Baseline vs. Plan</div>
                     </div>
-                    <div class="prog-meta-right">
-                        <div class="lbl">2029 Target</div>
-                        <div class="goal">−30%</div>
-                    </div>
+                    <div class="chart-card__badge" id="elecSavingBadge">—</div>
                 </div>
-                <div class="prog-track">
-                    <div class="prog-fill" id="progBar"></div>
-                </div>
-                <div class="prog-footer">
-                    <span id="progFoot">0 / 9 measures active</span>
-                    <span id="progStat">Target: −30%</span>
-                </div>
-            </div>
-
-            <!-- Base consumption inputs -->
-            <div class="card">
-                <div class="card-label">1 — Monthly baseline consumption</div>
-                <div class="inputs-grid">
-                    <div class="inp-group">
-                        <label for="baseElec">⚡ Electricity</label>
-                        <input type="number" step="0.1" id="baseElec" value="4078.8" min="0">
-                        <div class="inp-unit">kWh / month</div>
-                    </div>
-                    <div class="inp-group">
-                        <label for="baseWater">💧 Water</label>
-                        <input type="number" step="0.1" id="baseWater" value="119.7" min="0">
-                        <div class="inp-unit">m³ / month</div>
-                    </div>
-                    <div class="inp-group">
-                        <label for="basePaper">📄 Paper</label>
-                        <input type="number" step="0.1" id="basePaper" value="70.2" min="0">
-                        <div class="inp-unit">kg / month</div>
-                    </div>
-                    <div class="inp-group">
-                        <label for="baseClean">🧼 Cleaning</label>
-                        <input type="number" step="0.1" id="baseClean" value="34.7" min="0">
-                        <div class="inp-unit">L / month</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 8 KPIs (annual + school year × 4 resources) -->
-            <div class="card">
-                <div class="card-label">8 Key Indicators (annual &amp; school year)</div>
-                <div class="kpi-2col" id="kpiPanel">
-                    <!-- Populated by calculadora.js -->
-                </div>
-            </div>
-
-            <!-- Annual result cards -->
-            <div class="results-grid" id="resultsGrid">
-                <!-- Populated by calculadora.js -->
-            </div>
-
-            <!-- CO₂ footprint -->
-            <div class="co2-card" id="co2Block">
-                <!-- Populated by calculadora.js -->
-            </div>
-
-        </div><!-- /calc-left -->
-
-        <!-- ── CENTER COLUMN: electricity chart (top) + water chart (bottom) ── -->
-        <div class="calc-center">
-
-            <!-- ELECTRICITY chart — TOP -->
-            <div class="card">
-                <div class="card-label">Monthly Electricity Consumption (kWh)</div>
                 <div class="chart-legend">
-                    <div class="leg-item"><div class="leg-dot" style="background:#fbbf24;"></div>Baseline</div>
-                    <div class="leg-item"><div class="leg-dot" style="background:#10b981;"></div>With measures</div>
+                    <div class="leg-item"><div class="leg-dot leg-dot--amber"></div>Baseline</div>
+                    <div class="leg-item"><div class="leg-dot leg-dot--green"></div>With measures</div>
                     <div class="leg-item"><div class="leg-area"></div>Saved area</div>
                 </div>
-                <div style="position:relative;height:240px;width:100%;">
+                <div class="chart-container">
                     <canvas id="chartElec"></canvas>
                 </div>
+                <div class="chart-footer">
+                    <span>Annual baseline: <strong id="elecAnnual">—</strong></span>
+                    <span>With plan: <strong id="elecPlan">—</strong></span>
+                </div>
             </div>
 
-            <!-- WATER chart — BOTTOM -->
-            <div class="card">
-                <div class="card-label">Monthly Water Consumption (m³)</div>
-                <div class="chart-legend">
-                    <div class="leg-item"><div class="leg-dot" style="background:#93c5fd;border:1.5px solid #3b82f6;"></div>Baseline</div>
-                    <div class="leg-item"><div class="leg-dot" style="background:#10b981;"></div>With measures</div>
+            <!-- INPUTS con iconos en color -->
+            <div class="inputs-card">
+                <div class="inputs-card__label">
+                    <i class="fa-solid fa-sliders"></i> Baseline Consumption
                 </div>
-                <div style="position:relative;height:210px;width:100%;">
+                <div class="inputs-grid">
+                    <div class="inp-group">
+                        <label for="baseElec" class="inp-label inp-label--elec">
+                            <i class="fa-solid fa-bolt"></i> ELECTRICITY
+                        </label>
+                        <div class="inp-wrap">
+                            <input type="number" step="0.1" id="baseElec" value="4078.8" min="0">
+                            <span class="inp-unit">kWh/mo</span>
+                        </div>
+                    </div>
+                    <div class="inp-group">
+                        <label for="baseWater" class="inp-label inp-label--water">
+                            <i class="fa-solid fa-droplet"></i> WATER
+                        </label>
+                        <div class="inp-wrap">
+                            <input type="number" step="0.1" id="baseWater" value="119.7" min="0">
+                            <span class="inp-unit">m³/mo</span>
+                        </div>
+                    </div>
+                    <div class="inp-group">
+                        <label for="basePaper" class="inp-label inp-label--paper">
+                            <i class="fa-solid fa-file"></i> PAPER
+                        </label>
+                        <div class="inp-wrap">
+                            <input type="number" step="0.1" id="basePaper" value="70.2" min="0">
+                            <span class="inp-unit">kg/mo</span>
+                        </div>
+                    </div>
+                    <div class="inp-group">
+                        <label for="baseClean" class="inp-label inp-label--clean">
+                            <i class="fa-solid fa-spray-can-sparkles"></i> CLEANING
+                        </label>
+                        <div class="inp-wrap">
+                            <input type="number" step="0.1" id="baseClean" value="34.7" min="0">
+                            <span class="inp-unit">L/mo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="co2-card" id="co2Block"></div>
+        </div>
+
+        <!-- CENTER: Reduction Measures -->
+        <div class="dash-col dash-col--center">
+            <div class="measures-card">
+                <div class="measures-card__header">
+                    <div class="measures-card__title">
+                        <i class="fa-solid fa-leaf"></i>
+                        Reduction Measures
+                        <span class="measures-card__plan-link">
+                            <a href="plan-30.html">Full Plan −30% <i class="fa-solid fa-arrow-right"></i></a>
+                        </span>
+                    </div>
+                    <div class="measures-card__tip">Hover for details · Toggle to activate</div>
+                </div>
+                <div id="measuresList" role="group" aria-label="Reduction measures"></div>
+                <div class="measures-card__footer">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Activate all 9 measures to reach the <strong>−30%</strong> target.
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Water Chart + KPIs -->
+        <div class="dash-col dash-col--right">
+            <div class="chart-card">
+                <div class="chart-card__header">
+                    <div class="chart-card__icon chart-card__icon--water">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                    <div>
+                        <div class="chart-card__title">Water Consumption</div>
+                        <div class="chart-card__sub">Monthly m³ · Baseline vs. Plan</div>
+                    </div>
+                    <div class="chart-card__badge chart-card__badge--water" id="waterSavingBadge">—</div>
+                </div>
+                <div class="chart-legend">
+                    <div class="leg-item"><div class="leg-dot leg-dot--blue"></div>Baseline</div>
+                    <div class="leg-item"><div class="leg-dot leg-dot--green"></div>With measures</div>
+                </div>
+                <div class="chart-container">
                     <canvas id="chartWater"></canvas>
                 </div>
-            </div>
-
-        </div><!-- /calc-center -->
-
-        <!-- ── RIGHT COLUMN: reduction measures (between the two charts visually) ── -->
-        <div class="calc-right">
-
-            <div class="card" style="flex:1;">
-                <div class="card-label">2 — Activate reduction measures</div>
-                <div id="measuresList" role="group" aria-label="Reduction measures"></div>
-                <div style="margin-top:0.6rem;padding:0.75rem 0.9rem;background:#f0fdf4;border-radius:8px;border:1px solid #bbf7d0;">
-                    <p style="font-size:0.72rem;color:#166534;font-weight:500;line-height:1.5;">
-                        💡 <strong>Tip:</strong> Activate all 9 measures to reach exactly <strong>−30%</strong>.
-                        Toggle any switch and watch the charts update live.
-                        Read the full strategy in <a href="plan-30.html" style="color:#0d9488;font-weight:700;">Plan −30%</a>.
-                    </p>
+                <div class="chart-footer">
+                    <span>Annual baseline: <strong id="waterAnnual">—</strong></span>
+                    <span>With plan: <strong id="waterPlan">—</strong></span>
                 </div>
             </div>
 
-        </div><!-- /calc-right -->
+            <div class="kpi-card">
+                <div class="kpi-card__label">
+                    <i class="fa-solid fa-chart-bar"></i> Annual Key Indicators
+                </div>
+                <div class="kpi-grid" id="kpiPanel"></div>
+            </div>
 
-    </div><!-- /calc-shell -->
-</div><!-- /container -->
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+
+    </div>
+</div>
 
 <footer class="site-footer">
     ITB Sustainability Project · 2026 · Walid &amp; Roger · Group 7

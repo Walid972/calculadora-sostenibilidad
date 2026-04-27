@@ -1,272 +1,157 @@
 /**
- * =============================================================================
- * ITB SUSTAINABLE — js/calculadora.js
- * Phase 3: Energy Calculation Engine (Full English)
- * Group 7: Walid & Roger
- *
- * 8 CORE CALCULATIONS:
- *   1. Annual electricity consumption
- *   2. School-year electricity consumption (Sep–Jun)
- *   3. Annual water consumption
- *   4. School-year water consumption
- *   5. Annual office supplies (paper) consumption
- *   6. School-year office supplies consumption
- *   7. Annual cleaning products consumption
- *   8. School-year cleaning products consumption
- *
- * CALCULATION STRATEGIES:
- *   - Temporal Trends:  real monthly variation (more electricity in winter, more water in summer)
- *   - Seasonal Cycles:  paper/cleaning peaks in high school-activity months
- *   - Fixed Costs:      maintenance and waste with stable values
- *   - Plan −30% Sim:    0.70 reduction factor applied dynamically per active measure
- * =============================================================================
+ * ITB SUSTAINABLE — js/calculadora.js (Dashboard Redesign)
+ * Phase 3 · Group 7: Walid & Roger
  */
 
 'use strict';
 
-/* ─── CONSTANTS ─────────────────────────────────────────────────────────── */
-
 const DATA_PATH = 'assets/dataclean1.json';
 
-/** Default monthly base consumption values (editable via UI inputs) */
-const BASE_DEFAULTS = {
-    elec:  4078.8,   // kWh/month
-    water:  119.7,   // m³/month
-    paper:   70.2,   // kg/month
-    clean:   34.7    // L/month
-};
+const BASE_DEFAULTS = { elec: 4078.8, water: 119.7, paper: 70.2, clean: 34.7 };
 
-/**
- * SEASONAL PROFILES
- * Each array has 12 values (Jan→Dec). They are normalised so their sum = 12,
- * preserving the monthly base average when multiplied.
- *
- * Electricity: winter peak (heating + early darkness); summer dip (school break).
- * Water:       spring/summer peak (outdoor use + irrigation); winter trough.
- * Paper:       Sep peak (semester start) & Jun peak (finals); Jul–Aug minimum.
- * Cleaning:    Sep peak (reopening) & Jun peak (deep clean); Jul–Aug minimum.
- */
 const RAW_PROFILES = {
     //          Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
-    elec:  [1.25, 1.15, 1.05, 0.95, 0.85, 0.75, 0.45, 0.30, 0.95, 1.05, 1.15, 1.10],
-    water: [0.65, 0.65, 0.80, 0.95, 1.10, 1.25, 1.45, 1.40, 1.05, 0.90, 0.80, 1.00],
+    elec:  [1.10, 1.55, 1.20, 0.95, 0.85, 0.90, 0.45, 0.12, 1.05, 1.10, 1.15, 1.55],
+    water: [0.62, 0.64, 0.78, 0.93, 1.08, 1.28, 1.48, 1.42, 1.06, 0.88, 0.75, 0.68],
     paper: [0.85, 0.90, 0.95, 0.90, 1.00, 1.30, 0.20, 0.10, 1.40, 1.05, 0.95, 0.40],
     clean: [0.90, 0.90, 0.95, 0.95, 0.95, 1.20, 0.40, 0.25, 1.35, 1.05, 0.95, 1.15]
 };
 
-/** Normalised profiles (sum = 12 each) */
 const SEASONAL = Object.fromEntries(
     Object.entries(RAW_PROFILES).map(([k, raw]) => {
-        const sum = raw.reduce((a, b) => a + b, 0);
-        return [k, raw.map(v => v / sum * 12)];
+        const avg = raw.reduce((a, b) => a + b, 0) / raw.length;
+        return [k, raw.map(v => v / avg)];
     })
 );
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-/** School-year month indices: Sep(8) → Jun(5) */
 const SCHOOL_MONTHS = [8, 9, 10, 11, 0, 1, 2, 3, 4, 5];
 
-/**
- * CO₂ Emission Factors
- * Sources: MITECO 2023 (grid electricity, Spain) + international standards
- */
-const CO2 = {
-    elec:  0.2165,  // kg CO₂/kWh  — Spanish grid mix 2023
-    water: 0.910,   // kg CO₂/m³   — extraction + treatment + distribution
-    paper: 1.200,   // kg CO₂/kg   — mixed recycled paper (production + transport)
-    clean: 1.500    // kg CO₂/L    — conventional cleaning products (estimate)
-};
+const CO2 = { elec: 0.2165, water: 0.910, paper: 1.200, clean: 1.500 };
 
-/**
- * REDUCTION MEASURES — Plan −30%
- * Weighted contribution: Elec 45%, Water 25%, Paper 20%, Cleaning 10%
- * Values tuned so all 9 active measures sum to exactly −30% weighted.
- */
 const MEASURES = [
-    { id:'m1', year:1, icon:'🔍', title:'IoT Energy Audit',
-      desc:'Deploy smart sensors in classrooms and server rooms to detect phantom loads and optimise HVAC scheduling.',
-      color:'#3b82f6', elec:0.04, water:0, paper:0, clean:0 },
-    { id:'m2', year:1, icon:'💡', title:'LED Lighting + Motion Sensors',
-      desc:'Replace fluorescent tubes with high-efficiency LED fixtures and install occupancy sensors in all spaces.',
-      color:'#f59e0b', elec:0.09, water:0, paper:0, clean:0 },
-    { id:'m3', year:1, icon:'🖥️', title:'Intelligent Server Management',
-      desc:'Consolidate physical servers into virtual machines and implement automated shutdown schedules.',
-      color:'#8b5cf6', elec:0.04, water:0, paper:0, clean:0 },
-    { id:'m4', year:2, icon:'☀️', title:'Solar Panels (Self-Consumption)',
-      desc:'Expand the rooftop photovoltaic array to increase on-site renewable energy self-consumption.',
-      color:'#f97316', elec:0.13, water:0, paper:0, clean:0 },
-    { id:'m5', year:2, icon:'♻️', title:'Right to Repair Workshop',
-      desc:'ASIX students refurbish faulty school hardware, extending useful life and reducing e-waste and new purchases.',
-      color:'#10b981', elec:0, water:0, paper:0.05, clean:0 },
-    { id:'m6', year:2, icon:'📝', title:'Document Digitalisation',
-      desc:'Eliminate printed copies for exams, minutes and internal communications. Full digital-first workflow.',
-      color:'#64748b', elec:0, water:0, paper:0.40, clean:0 },
-    { id:'m7', year:3, icon:'🌧️', title:'Rainwater Harvesting',
-      desc:'Rooftop catchment system that collects and stores rainwater for irrigation and outdoor cleaning.',
-      color:'#0ea5e9', elec:0, water:0.12, paper:0, clean:0 },
-    { id:'m8', year:3, icon:'🚿', title:'High-Efficiency Aerators',
-      desc:'Install low-flow aerators on all taps and dual-flush mechanisms on all toilets across the building.',
-      color:'#06b6d4', elec:0, water:0.18, paper:0, clean:0 },
-    { id:'m9', year:3, icon:'🧴', title:'Eco-Label Cleaning Products',
-      desc:'Switch to certified concentrated eco-label products that reduce volume consumed by up to 40%.',
-      color:'#ec4899', elec:0, water:0, paper:0, clean:0.40 }
+    { id:'m1', year:1, faIcon:'fa-solid fa-wifi',               title:'IoT Energy Audit',          tooltip:'Smart sensors detect phantom loads and optimise HVAC scheduling across all classrooms and server rooms.',            color:'#3b5bdb', elec:0.04, water:0,    paper:0,    clean:0    },
+    { id:'m2', year:1, faIcon:'fa-solid fa-lightbulb',          title:'LED + Motion Sensors',       tooltip:'High-efficiency LED fixtures and PIR occupancy sensors cut lighting consumption by 9% — ROI under 2 years.',       color:'#e67700', elec:0.09, water:0,    paper:0,    clean:0    },
+    { id:'m3', year:1, faIcon:'fa-solid fa-server',             title:'Smart Server Management',    tooltip:'VM consolidation + Wake-on-LAN scripts reduce physical hosts by 40% with zero impact on teaching quality.',        color:'#7048e8', elec:0.04, water:0,    paper:0,    clean:0    },
+    { id:'m4', year:2, faIcon:'fa-solid fa-solar-panel',        title:'Solar Panel Expansion',      tooltip:'Expanding the rooftop PV array adds ~25 kWp to cover 13% of annual electricity demand (RD 244/2019).',             color:'#f76707', elec:0.13, water:0,    paper:0,    clean:0    },
+    { id:'m5', year:2, faIcon:'fa-solid fa-screwdriver-wrench', title:'Right to Repair Workshop',   tooltip:'ASIX students repair school hardware weekly, extending device life and reducing e-waste and paper admin by 5%.',    color:'#2f9e44', elec:0,    water:0,    paper:0.05, clean:0    },
+    { id:'m6', year:2, faIcon:'fa-solid fa-file-circle-check',  title:'Document Digitalisation',    tooltip:'Full digital-first workflow via Google Workspace eliminates printed exams, minutes and forms. Target: −40% paper.', color:'#495057', elec:0,    water:0,    paper:0.40, clean:0    },
+    { id:'m7', year:3, faIcon:'fa-solid fa-cloud-rain',         title:'Rainwater Harvesting',       tooltip:'8,000 L underground tank collects Barcelona rainfall for irrigation and outdoor cleaning — covers 12% of water.',   color:'#1971c2', elec:0,    water:0.12, paper:0,    clean:0    },
+    { id:'m8', year:3, faIcon:'fa-solid fa-faucet-drip',        title:'High-Efficiency Aerators',   tooltip:'4 L/min aerating inserts on 40+ taps and dual-flush toilets. Payback under 6 months. Saves 18% of mains water.',   color:'#0891b2', elec:0,    water:0.18, paper:0,    clean:0    },
+    { id:'m9', year:3, faIcon:'fa-solid fa-leaf',               title:'Eco-Label Cleaning',         tooltip:'EU Eco-Label concentrates (1:30–1:50) reduce volume purchased by 40% with AENOR-certified compliance.',            color:'#c2185b', elec:0,    water:0,    paper:0,    clean:0.40 }
 ];
 
-/* ─── STATE ──────────────────────────────────────────────────────────────── */
+/* ─── STATE ──────────────────────────────────────────────────────── */
 const active = new Set();
-let chartElec  = null;
-let chartWater = null;
+let chartElec = null, chartWater = null;
+let currentYear = 0; // 0 = Now, 1 = Year1, 2 = Year2, 3 = Year3
 
-/* ─── HELPERS ────────────────────────────────────────────────────────────── */
+/* ─── YEAR SELECTOR ──────────────────────────────────────────────── */
+const YEAR_INFO = [
+    'No measures active — baseline consumption',
+    'Year 1 · IoT Audit + LED + Server Management active',
+    'Year 2 · + Solar Panels + Repair Workshop + Digitalisation',
+    'Year 3 · Full plan · All 9 measures active'
+];
 
-/** Read base values from inputs, fall back to defaults. */
+window.setYear = function(year) {
+    currentYear = year;
+
+    // Update active buttons
+    document.querySelectorAll('.year-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.year) === year);
+    });
+
+    // Update info text
+    const info = document.getElementById('yearInfo');
+    if (info) info.textContent = YEAR_INFO[year];
+
+    // Activate measures up to selected year
+    active.clear();
+    MEASURES.forEach(m => {
+        if (m.year <= year) active.add(m.id);
+    });
+
+    updateAll();
+};
+
+/* ─── HELPERS ────────────────────────────────────────────────────── */
 function getBase() {
-    const read = (id, def) => {
-        const el = document.getElementById(id);
-        if (!el) return def;
-        const v = parseFloat(el.value);
-        return (isFinite(v) && v >= 0) ? v : def;
-    };
-    return {
-        elec:  read('baseElec',   BASE_DEFAULTS.elec),
-        water: read('baseWater',  BASE_DEFAULTS.water),
-        paper: read('basePaper',  BASE_DEFAULTS.paper),
-        clean: read('baseClean',  BASE_DEFAULTS.clean)
-    };
+    const read = (id, def) => { const el = document.getElementById(id); if (!el) return def; const v = parseFloat(el.value); return (isFinite(v) && v >= 0) ? v : def; };
+    return { elec: read('baseElec', BASE_DEFAULTS.elec), water: read('baseWater', BASE_DEFAULTS.water), paper: read('basePaper', BASE_DEFAULTS.paper), clean: read('baseClean', BASE_DEFAULTS.clean) };
 }
 
-/** Compute monthly array from base × seasonal profile. */
-function monthlyProfile(baseMes, profile) {
-    return profile.map(f => +(baseMes * f).toFixed(2));
-}
-
-/** Sum all 12 months. */
-function sumYear(monthly) {
-    return +monthly.reduce((a, b) => a + b, 0).toFixed(1);
-}
-
-/** Sum school-year months only (Sep–Jun). */
-function sumSchoolYear(monthly) {
-    return +SCHOOL_MONTHS.reduce((acc, i) => acc + monthly[i], 0).toFixed(1);
-}
-
-/** Apply a reduction factor to every element of a monthly array. */
-function applyReduction(monthly, factor) {
-    return monthly.map(v => +(v * (1 - factor)).toFixed(2));
-}
-
-/** Accumulate reduction fractions from all active measures. */
+function monthlyProfile(b, p) { return p.map(f => +(b * f).toFixed(2)); }
+function sumYear(m) { return +m.reduce((a, b) => a + b, 0).toFixed(1); }
+function sumSchoolYear(m) { return +SCHOOL_MONTHS.reduce((acc, i) => acc + m[i], 0).toFixed(1); }
+function applyReduction(m, f) { return m.map(v => +(v * (1 - f)).toFixed(2)); }
 function calcReductions() {
     const r = { elec:0, water:0, paper:0, clean:0 };
-    active.forEach(id => {
-        const m = MEASURES.find(x => x.id === id);
-        if (m) { r.elec += m.elec; r.water += m.water; r.paper += m.paper; r.clean += m.clean; }
-    });
+    active.forEach(id => { const m = MEASURES.find(x => x.id === id); if (m) { r.elec += m.elec; r.water += m.water; r.paper += m.paper; r.clean += m.clean; } });
     return r;
 }
-
-/** Formatted number (locale-aware, no decimals by default). */
 const fmt = (v, d = 0) => parseFloat(v).toLocaleString('en-GB', { maximumFractionDigits: d });
 
-/* ─── CORE ENGINE: 8 CALCULATIONS ───────────────────────────────────────── */
-
-/**
- * compute8() — Central calculation function.
- * Returns an object with 8 key metrics per resource:
- *   annual, schoolYear, annualPlan, schoolYearPlan + metadata
- */
 function compute8(base, red) {
-    const keys = ['elec', 'water', 'paper', 'clean'];
-    const profiles = { elec: SEASONAL.elec, water: SEASONAL.water, paper: SEASONAL.paper, clean: SEASONAL.clean };
-
-    return Object.fromEntries(keys.map(k => {
-        const monthly     = monthlyProfile(base[k], profiles[k]);
+    return Object.fromEntries(['elec','water','paper','clean'].map(k => {
+        const monthly = monthlyProfile(base[k], SEASONAL[k]);
         const monthlyPlan = applyReduction(monthly, red[k]);
-
-        const annual         = sumYear(monthly);          // Calc 1, 3, 5, 7
-        const schoolYear     = sumSchoolYear(monthly);    // Calc 2, 4, 6, 8
-        const annualPlan     = sumYear(monthlyPlan);
-        const schoolYearPlan = sumSchoolYear(monthlyPlan);
-
-        return [k, {
-            monthly, monthlyPlan,
-            annual, schoolYear,
-            annualPlan, schoolYearPlan,
-            savedAnnual:  +(annual - annualPlan).toFixed(1),
-            savedSchool:  +(schoolYear - schoolYearPlan).toFixed(1),
-            reductPct:    +(red[k] * 100).toFixed(0)
-        }];
+        const annual = sumYear(monthly), schoolYear = sumSchoolYear(monthly);
+        const annualPlan = sumYear(monthlyPlan), schoolYearPlan = sumSchoolYear(monthlyPlan);
+        return [k, { monthly, monthlyPlan, annual, schoolYear, annualPlan, schoolYearPlan, savedAnnual: +(annual - annualPlan).toFixed(1), savedSchool: +(schoolYear - schoolYearPlan).toFixed(1), reductPct: +(red[k] * 100).toFixed(0) }];
     }));
 }
 
-/* ─── RENDERERS ──────────────────────────────────────────────────────────── */
-
+/* ─── RES META ───────────────────────────────────────────────────── */
 const RES_META = {
-    elec:  { color:'#eab308', label:'⚡ Electricity', unit:'kWh' },
-    water: { color:'#2563eb', label:'💧 Water',       unit:'m³'  },
-    paper: { color:'#64748b', label:'📄 Paper',       unit:'kg'  },
-    clean: { color:'#db2777', label:'🧼 Cleaning',    unit:'L'   }
+    elec:  { color:'#e67700', label:'Electricity', unit:'kWh', icon:'fa-solid fa-bolt' },
+    water: { color:'#1971c2', label:'Water',        unit:'m³',  icon:'fa-solid fa-droplet' },
+    paper: { color:'#495057', label:'Paper',        unit:'kg',  icon:'fa-solid fa-file' },
+    clean: { color:'#c2185b', label:'Cleaning',     unit:'L',   icon:'fa-solid fa-spray-can-sparkles' }
 };
 
+/* ─── RENDERERS ──────────────────────────────────────────────────── */
 function renderProgress(red) {
-    const totalPct = (red.elec * 0.45 + red.water * 0.25 + red.paper * 0.20 + red.clean * 0.10) * 100;
-    const pct = Math.min(totalPct, 100);
-
-    const set = (id, val) => { const el = document.getElementById(id); if (el) el[el.tagName === 'DIV' ? 'style' : 'textContent'] && (el.textContent = val); };
-
-    const elPct = document.getElementById('progPct');
-    if (elPct) elPct.innerHTML = `${pct.toFixed(0)}<sub>%</sub>`;
-
-    const bar = document.getElementById('progBar');
-    if (bar) bar.style.width = `${Math.min(pct / 30 * 100, 100)}%`;
-
-    const foot = document.getElementById('progFoot');
-    if (foot) foot.textContent = `${active.size} / 9 measures active`;
-
-    const stat = document.getElementById('progStat');
-    if (stat) stat.textContent = `Target: −30%`;
+    const pct = Math.min((red.elec * 0.45 + red.water * 0.25 + red.paper * 0.20 + red.clean * 0.10) * 100, 100);
+    const el = document.getElementById('progPct'); if (el) el.textContent = `${pct.toFixed(1)}%`;
+    const bar = document.getElementById('progBar'); if (bar) bar.style.width = `${Math.min(pct / 30 * 100, 100)}%`;
+    const foot = document.getElementById('progFoot'); if (foot) foot.textContent = `${active.size} / 9 active`;
 }
 
 function renderMeasures() {
     const list = document.getElementById('measuresList');
     if (!list) return;
     list.innerHTML = '';
-
     MEASURES.forEach(m => {
         const on = active.has(m.id);
-        const impacts = [
-            m.elec  > 0 ? `⚡ −${(m.elec  * 100).toFixed(0)}%` : null,
-            m.water > 0 ? `💧 −${(m.water * 100).toFixed(0)}%` : null,
-            m.paper > 0 ? `📄 −${(m.paper * 100).toFixed(0)}%` : null,
-            m.clean > 0 ? `🧼 −${(m.clean * 100).toFixed(0)}%` : null
-        ].filter(Boolean).join(' · ');
-
+        const impacts = [m.elec>0?`⚡ −${(m.elec*100).toFixed(0)}%`:null, m.water>0?`💧 −${(m.water*100).toFixed(0)}%`:null, m.paper>0?`📄 −${(m.paper*100).toFixed(0)}%`:null, m.clean>0?`🧼 −${(m.clean*100).toFixed(0)}%`:null].filter(Boolean).join(' · ');
         const el = document.createElement('div');
         el.className = `measure-item${on ? ' on' : ''}`;
         el.style.setProperty('--mc', m.color);
         el.setAttribute('role', 'switch');
         el.setAttribute('aria-checked', String(on));
         el.setAttribute('tabindex', '0');
-
         el.innerHTML = `
-            <div class="m-header">
-                <span class="m-icon">${m.icon}</span>
-                <span class="m-title">${m.title}</span>
-                <span class="m-badge">${impacts}</span>
+            <div class="m-icon"><i class="${m.faIcon}"></i></div>
+            <div class="m-main">
+                <div class="m-title">${m.title}</div>
+                <div class="m-meta">
+                    <span class="m-badge">${impacts}</span>
+                    <span class="year-chip y${m.year}">Y${m.year}</span>
+                </div>
             </div>
-            <div class="m-desc">${m.desc}</div>
-            <div class="m-footer">
-                <span class="year-chip y${m.year}">Year ${m.year}</span>
-                <div class="toggle"></div>
-            </div>`;
-
+            <div class="toggle"></div>
+            <div class="m-tooltip">${m.tooltip}</div>`;
         const toggle = () => {
             active.has(m.id) ? active.delete(m.id) : active.add(m.id);
+            // Reset year selector to manual mode when toggling individually
+            currentYear = -1;
+            document.querySelectorAll('.year-btn').forEach(btn => btn.classList.remove('active'));
+            const info = document.getElementById('yearInfo');
+            if (info) info.textContent = `${active.size} measure${active.size !== 1 ? 's' : ''} manually selected`;
             updateAll();
         };
-
-        el.onclick   = toggle;
+        el.onclick = toggle;
         el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
         list.appendChild(el);
     });
@@ -275,248 +160,177 @@ function renderMeasures() {
 function renderKPIs(calcs) {
     const panel = document.getElementById('kpiPanel');
     if (!panel) return;
-
     panel.innerHTML = Object.entries(RES_META).map(([k, m]) => {
-        const d = calcs[k];
-        const hasPlan = d.reductPct > 0;
-        return `
-        <div class="kpi-box" style="--kb-color:${m.color}">
-            <div class="kb-period">Full Year</div>
-            <div class="kb-val">${fmt(d.annual)} <span class="kb-unit">${m.unit}</span></div>
-            ${hasPlan ? `<div class="kb-plan">Plan −30%: ${fmt(d.annualPlan)} ${m.unit} · save ${fmt(d.savedAnnual)}</div>` : ''}
-        </div>
-        <div class="kpi-box" style="--kb-color:${m.color}">
-            <div class="kb-period">School Year (Sep–Jun)</div>
-            <div class="kb-val">${fmt(d.schoolYear)} <span class="kb-unit">${m.unit}</span></div>
-            ${hasPlan ? `<div class="kb-plan">Plan −30%: ${fmt(d.schoolYearPlan)} ${m.unit} · save ${fmt(d.savedSchool)}</div>` : ''}
-        </div>`;
+        const d = calcs[k], hp = d.reductPct > 0;
+        return `<div class="kpi-box" style="--kb-color:${m.color}"><div class="kb-period">Full Year</div><div class="kb-val">${fmt(d.annual)} <span class="kb-unit">${m.unit}</span></div>${hp ? `<div class="kb-plan">Plan: ${fmt(d.annualPlan)} · −${fmt(d.savedAnnual)}</div>` : ''}</div>
+        <div class="kpi-box" style="--kb-color:${m.color}"><div class="kb-period">School Year</div><div class="kb-val">${fmt(d.schoolYear)} <span class="kb-unit">${m.unit}</span></div>${hp ? `<div class="kb-plan">Plan: ${fmt(d.schoolYearPlan)} · −${fmt(d.savedSchool)}</div>` : ''}</div>`;
     }).join('');
 }
 
 function renderResultCards(calcs) {
     const grid = document.getElementById('resultsGrid');
     if (!grid) return;
-
     grid.innerHTML = Object.entries(RES_META).map(([k, m]) => {
         const d = calcs[k];
-        const savingHtml = d.reductPct > 0
-            ? `<div class="rc-saving">−${d.reductPct}% · Saving: ${fmt(d.savedAnnual)} ${m.unit}/yr</div>`
-            : `<div class="rc-saving zero">No change applied</div>`;
-        return `
-        <div class="res-card" style="--rc-color:${m.color}">
-            <div class="rc-lbl">${m.label}</div>
-            <div class="rc-val">${fmt(d.annual)} <span class="rc-unit">${m.unit}/yr</span></div>
-            ${savingHtml}
-        </div>`;
+        return `<div class="res-card" style="--rc-color:${m.color}"><div class="rc-lbl"><i class="${m.icon}"></i> ${m.label}</div><div class="rc-val">${fmt(d.annual)} <span class="rc-unit">${m.unit}/yr</span></div><div class="rc-saving${d.reductPct > 0 ? '' : ' zero'}">${d.reductPct > 0 ? `−${d.reductPct}% · Save ${fmt(d.savedAnnual)} ${m.unit}/yr` : 'No reduction active'}</div></div>`;
     }).join('');
 }
 
 function renderCO2(calcs) {
     const el = document.getElementById('co2Block');
     if (!el) return;
-
-    const co2Base = Object.keys(CO2).reduce((s, k) => s + calcs[k].annual     * CO2[k], 0) / 1000;
+    const co2Base = Object.keys(CO2).reduce((s, k) => s + calcs[k].annual * CO2[k], 0) / 1000;
     const co2Plan = Object.keys(CO2).reduce((s, k) => s + calcs[k].annualPlan * CO2[k], 0) / 1000;
-    const saving  = +(co2Base - co2Plan).toFixed(2);
-
+    const saving = +(co2Base - co2Plan).toFixed(2);
     if (saving > 0) {
         el.style.flexDirection = 'row';
-        el.innerHTML = `
-            <div>
-                <div class="co2-lbl">Estimated carbon footprint / year</div>
-                <div class="co2-val">${co2Plan.toFixed(2)}</div>
-                <div class="co2-unit">tonnes CO₂</div>
-            </div>
-            <div class="co2-right">
-                <div style="font-size:0.6rem;opacity:0.5;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.25rem;font-family:'DM Mono',monospace;">Saved vs. baseline</div>
-                <div class="co2-saved-num">−${saving.toFixed(2)} t</div>
-                <div class="co2-saved-lbl">tonnes CO₂ avoided per year</div>
-            </div>`;
+        el.innerHTML = `<div><div class="co2-lbl">Carbon Footprint / Year</div><div class="co2-val">${co2Plan.toFixed(2)}</div><div class="co2-unit">tonnes CO₂</div></div><div class="co2-right"><div style="font-family:'JetBrains Mono',monospace;font-size:0.52rem;opacity:0.45;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Saved vs. baseline</div><div class="co2-saved-num">−${saving.toFixed(2)} t</div><div class="co2-saved-lbl">tonnes CO₂ avoided / year</div></div>`;
     } else {
-        el.style.flexDirection = 'column';
-        el.style.textAlign = 'center';
-        el.innerHTML = `
-            <div>
-                <div class="co2-val">${co2Base.toFixed(2)} <span style="font-size:1.4rem;color:#a7f3d0;margin-left:3px;">t</span></div>
-                <div class="co2-lbl" style="margin-top:0.4rem;font-size:0.72rem;letter-spacing:0.5px;text-transform:none;opacity:0.7;">Annual estimated CO₂ emissions</div>
-                <div style="font-size:0.82rem;font-weight:600;color:#10b981;margin-top:0.5rem;">No reduction applied yet — activate measures above</div>
-            </div>`;
+        el.style.flexDirection = 'column'; el.style.textAlign = 'center';
+        el.innerHTML = `<div><div class="co2-val">${co2Base.toFixed(2)} <span style="font-size:1.2rem;opacity:0.6;margin-left:3px;">t</span></div><div class="co2-lbl" style="margin-top:5px;opacity:0.7;">Annual estimated CO₂ emissions</div><div style="font-size:0.78rem;font-weight:600;color:#4ade80;margin-top:0.5rem;">Activate measures above to reduce impact</div></div>`;
     }
 }
 
-/* ─── CHART LOGIC (Chart.js) ─────────────────────────────────────────────── */
+function renderChartBadges(calcs) {
+    const eb = document.getElementById('elecSavingBadge');
+    if (eb) { eb.textContent = calcs.elec.reductPct > 0 ? `−${calcs.elec.reductPct}% saved` : 'No reduction'; }
+    const wb = document.getElementById('waterSavingBadge');
+    if (wb) { wb.textContent = calcs.water.reductPct > 0 ? `−${calcs.water.reductPct}% saved` : 'No reduction'; }
+    const ea = document.getElementById('elecAnnual'); if (ea) ea.textContent = `${fmt(calcs.elec.annual)} kWh`;
+    const ep = document.getElementById('elecPlan');   if (ep) ep.textContent = `${fmt(calcs.elec.annualPlan)} kWh`;
+    const wa = document.getElementById('waterAnnual'); if (wa) wa.textContent = `${fmt(calcs.water.annual)} m³`;
+    const wp = document.getElementById('waterPlan');   if (wp) wp.textContent = `${fmt(calcs.water.annualPlan)} m³`;
+}
 
-/** Shared fill-between plugin — highlights the saved area between baseline and plan lines. */
+/* ─── CHART PLUGINS ──────────────────────────────────────────────── */
+
+// Plugin para fondo BLANCO en el área del gráfico
+const whiteBgPlugin = {
+    id: 'whiteBg',
+    beforeDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(chartArea.left, chartArea.top, chartArea.width, chartArea.height);
+        ctx.restore();
+    }
+};
+
 const fillBetweenPlugin = {
     id: 'fillBetween',
     beforeDatasetsDraw(chart) {
         const { ctx: c } = chart;
-        const ds0 = chart.getDatasetMeta(0);
-        const ds1 = chart.getDatasetMeta(1);
+        const ds0 = chart.getDatasetMeta(0), ds1 = chart.getDatasetMeta(1);
         if (!ds0.data.length || !ds1.data.length) return;
-        c.save();
-        c.beginPath();
+        c.save(); c.beginPath();
         ds0.data.forEach((pt, i) => i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y));
         for (let i = ds1.data.length - 1; i >= 0; i--) c.lineTo(ds1.data[i].x, ds1.data[i].y);
-        c.closePath();
-        c.fillStyle = 'rgba(16,185,129,0.13)';
-        c.fill();
-        c.restore();
+        c.closePath(); c.fillStyle = 'rgba(74,222,128,0.15)'; c.fill(); c.restore();
     }
 };
 
 function axisConfig(unit) {
     return {
-        x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10, family: 'DM Mono, monospace' }, color: '#94a3b8' } },
-        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10, family: 'DM Mono, monospace' }, color: '#94a3b8', callback: v => v + ' ' + unit } }
+        x: {
+            grid: { color: '#eef1f7' },
+            ticks: { font: { size: 10, family: "'JetBrains Mono', monospace" }, color: '#9aacbf' }
+        },
+        y: {
+            beginAtZero: false,
+            grid: { color: '#eef1f7' },
+            ticks: { font: { size: 10, family: "'JetBrains Mono', monospace" }, color: '#9aacbf', callback: v => v + ' ' + unit }
+        }
     };
 }
 
 function tooltipConfig(unit) {
     return {
-        backgroundColor: '#0f172a',
-        titleColor: '#94a3b8',
-        bodyColor: '#e2e8f0',
-        padding: 10,
-        cornerRadius: 8,
+        backgroundColor: '#0d1f4e', titleColor: '#9aacbf', bodyColor: '#e2e8f0', padding: 10, cornerRadius: 8,
         callbacks: {
             label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} ${unit}`,
-            afterBody: items => {
-                if (items.length < 2) return [];
-                const diff = +(items[0].parsed.y - items[1].parsed.y).toFixed(unit === 'm³' ? 2 : 1);
-                return diff > 0 ? ['', `  Saved: ${diff} ${unit}`] : [];
-            }
+            afterBody: items => { if (items.length < 2) return []; const diff = +(items[0].parsed.y - items[1].parsed.y).toFixed(unit === 'm³' ? 2 : 1); return diff > 0 ? ['', `  Saved: ${diff} ${unit}`] : []; }
         }
     };
 }
 
-/**
- * updateChartElec() — Line chart with fill-between plugin.
- * Uses chart.update() for smooth live updates.
- */
 function updateChartElec(base, plan) {
-    const canvas = document.getElementById('chartElec');
-    if (!canvas) return;
-
+    const canvas = document.getElementById('chartElec'); if (!canvas) return;
     if (chartElec) {
-        // LIVE UPDATE — no re-render, just swap data and call update()
         chartElec.data.datasets[0].data = base;
         chartElec.data.datasets[1].data = plan;
         chartElec.update('active');
-    } else {
-        chartElec = new Chart(canvas.getContext('2d'), {
-            type: 'line',
-            plugins: [fillBetweenPlugin],
-            data: {
-                labels: MONTHS,
-                datasets: [
-                    { label: 'Baseline', data: base, borderColor: '#fbbf24', borderWidth: 2, borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: '#fbbf24', tension: 0.4, fill: false },
-                    { label: 'With measures', data: plan, borderColor: '#10b981', borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#10b981', fill: false, tension: 0.4 }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 300, easing: 'easeInOutQuart' },
-                interaction: { mode: 'index', intersect: false },
-                plugins: { legend: { display: false }, tooltip: tooltipConfig('kWh') },
-                scales: axisConfig('kWh')
-            }
-        });
+        return;
     }
+    chartElec = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        plugins: [whiteBgPlugin, fillBetweenPlugin],
+        data: { labels: MONTHS, datasets: [
+            { label: 'Baseline',      data: base, borderColor: '#fcc419', borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#fcc419', pointBorderColor: '#fcc419', tension: 0.4, fill: false },
+            { label: 'With measures', data: plan, borderColor: '#51cf66', borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#51cf66', pointBorderColor: '#51cf66', fill: false, tension: 0.4 }
+        ]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300, easing: 'easeInOutQuart' },
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false }, tooltip: tooltipConfig('kWh') },
+            scales: axisConfig('kWh')
+        }
+    });
 }
 
-/**
- * updateChartWater() — Grouped bar chart.
- * Uses chart.update() for smooth live updates.
- */
 function updateChartWater(base, plan) {
-    const canvas = document.getElementById('chartWater');
-    if (!canvas) return;
-
+    const canvas = document.getElementById('chartWater'); if (!canvas) return;
     if (chartWater) {
-        // LIVE UPDATE
         chartWater.data.datasets[0].data = base;
         chartWater.data.datasets[1].data = plan;
         chartWater.update('active');
-    } else {
-        chartWater = new Chart(canvas.getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: MONTHS,
-                datasets: [
-                    { label: 'Baseline',      data: base, backgroundColor: 'rgba(147,197,253,0.5)', borderColor: '#3b82f6', borderWidth: 1.5, borderRadius: 4 },
-                    { label: 'With measures', data: plan, backgroundColor: 'rgba(16,185,129,0.42)',  borderColor: '#10b981', borderWidth: 1.5, borderRadius: 4 }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 300, easing: 'easeInOutQuart' },
-                interaction: { mode: 'index', intersect: false },
-                plugins: { legend: { display: false }, tooltip: tooltipConfig('m³') },
-                scales: axisConfig('m³')
-            }
-        });
+        return;
     }
+    chartWater = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: { labels: MONTHS, datasets: [
+            { label: 'Baseline',      data: base, backgroundColor: 'rgba(116,192,252,0.5)', borderColor: '#339af0', borderWidth: 1.5, borderRadius: 4 },
+            { label: 'With measures', data: plan, backgroundColor: 'rgba(81,207,102,0.45)',  borderColor: '#51cf66', borderWidth: 1.5, borderRadius: 4 }
+        ]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300, easing: 'easeInOutQuart' },
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false }, tooltip: tooltipConfig('m³') },
+            scales: axisConfig('m³')
+        }
+    });
 }
 
-/* ─── MASTER UPDATE FUNCTION ─────────────────────────────────────────────── */
-
-/**
- * updateAll() — Triggered by any input change or measure toggle.
- * 1. Reads current base values
- * 2. Computes 8 indicators
- * 3. Updates all UI elements
- * 4. Calls chart.update() on both charts for smooth transitions
- */
+/* ─── MASTER UPDATE ──────────────────────────────────────────────── */
 function updateAll() {
-    const base  = getBase();
-    const red   = calcReductions();
-    const calcs = compute8(base, red);
-
+    const base = getBase(), red = calcReductions(), calcs = compute8(base, red);
     renderProgress(red);
     renderMeasures();
     renderKPIs(calcs);
     renderResultCards(calcs);
     renderCO2(calcs);
-
-    // Charts receive the monthly arrays — update() handles animation
-    updateChartElec(calcs.elec.monthly,  calcs.elec.monthlyPlan);
+    renderChartBadges(calcs);
+    updateChartElec(calcs.elec.monthly, calcs.elec.monthlyPlan);
     updateChartWater(calcs.water.monthly, calcs.water.monthlyPlan);
 }
 
-/* ─── INIT ───────────────────────────────────────────────────────────────── */
-
 async function loadJSON() {
-    try {
-        const r = await fetch(DATA_PATH);
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const data = await r.json();
-        console.info('[ITB Sustainable] Data loaded:', data.project, '| Sources:', data.data_sources_count);
-    } catch (e) {
-        console.warn('[ITB Sustainable] JSON not available (standalone mode):', e.message);
-    }
+    try { const r = await fetch(DATA_PATH); if (!r.ok) throw new Error(`HTTP ${r.status}`); const data = await r.json(); console.info('[ITB] Data loaded:', data.project); }
+    catch (e) { console.warn('[ITB] Standalone mode:', e.message); }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
     await loadJSON();
-
-    // Wire up base-value inputs
-    ['baseElec', 'baseWater', 'basePaper', 'baseClean'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('input', updateAll);
-    });
-
-    // Initial render
+    ['baseElec','baseWater','basePaper','baseClean'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', updateAll); });
     updateAll();
 });
 
-/* ─── PUBLIC API (for browser console / testing) ─────────────────────────── */
 window.ITBCalc = {
-    get8Calculations: ()  => compute8(getBase(), calcReductions()),
-    simulateFull30:   ()  => compute8(getBase(), { elec:1, water:1, paper:1, clean:1 }),
-    activateAll:      ()  => { MEASURES.forEach(m => active.add(m.id)); updateAll(); },
-    resetAll:         ()  => { active.clear(); updateAll(); },
-    getActiveCount:   ()  => active.size
+    activateAll: () => { MEASURES.forEach(m => active.add(m.id)); updateAll(); },
+    resetAll:    () => { active.clear(); updateAll(); },
+    getActiveCount: () => active.size
 };
