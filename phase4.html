@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 4 — Field Audit vs Calculator · ITB Sustainable</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="Java script" href="js/calculadora.js">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">🌍 ITB <span class="logo-accent">SUSTAINABLE</span></a>
+  <div class="nav-links">
+    <a href="index.html">Analysis</a>
+    <a href="calculadora.html">Calculator</a>
+    <a href="plan-30.html">Plan −30%</a>
+    <a href="phase4.html" class="active">Phase 4</a>
+  </div>
+</nav>
+
+<div class="wrapper">
+
+  <!-- ══ HERO ══ -->
+  <div class="page-head">
+    <div class="eyebrow"><i class="fa-solid fa-magnifying-glass-chart"></i> Phase 4 · Field Audit &amp; Data Contrast</div>
+    <h1>Are We Smarter Than Our Calculator?</h1>
+    <p>We physically visited the ITB classrooms, counted every component, read every watt label, and compared the results against our JS calculator's predictions. Here is what we found — and why the numbers differ.</p>
+    <div class="head-chips">
+      <div class="head-chip green">✅ Electricity baseline: exact match</div>
+      <div class="head-chip red">⚠️ Per-station consumption: +73% underestimated</div>
+      <div class="head-chip red">⚠️ Total centre: +134% underestimated</div>
+      <div class="head-chip blue">🆕 Standby waste: 6,900 kWh/yr invisible</div>
+      <div class="head-chip blue">☀️ Solar panels: 976.7 kWh/month not modelled</div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 1: TWO METHODS ══ -->
+  <div class="p4-card">
+    <div class="card-title"><i class="fa-solid fa-arrows-left-right"></i> Two Methods, One Building</div>
+
+    <p style="font-size:.83rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.65">
+      Our calculator uses a <strong>top-down approach</strong>: one invoice → monthly baseline → seasonal profile → annual total. The field audit uses a <strong>bottom-up approach</strong>: count components → measure watts → multiply by hours and days. They are complementary — not competing.
+    </p>
+
+    <div class="dual">
+      <div class="dual-box dual-calc">
+        <div class="dual-title"><i class="fa-solid fa-code"></i> Calculator (JS) — Top Down</div>
+        <div class="dual-val">48,946</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:#1971c2;margin-top:3px">kWh / year (projected)</div>
+        <div class="dual-sub">
+          Base: 4,078.8 kWh/month from Naturgy invoice<br>
+          × seasonal profile × 12 months<br>
+          Assumed ~100 W/station (no dedicated GPU)<br>
+          <strong style="color:#1971c2">Scope: one electricity meter / sector</strong>
+        </div>
+      </div>
+      <div class="dual-box dual-real">
+        <div class="dual-title"><i class="fa-solid fa-clipboard-check"></i> Field Audit — Bottom Up</div>
+        <div class="dual-val">65,600</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:#2f9e44;margin-top:3px">kWh / year (PCs only)</div>
+        <div class="dual-sub">
+          900 active PCs × 173 W/station<br>
+          × real school calendar (not 365 days)<br>
+          + 6,900 kWh/yr standby waste<br>
+          <strong style="color:#2f9e44">Scope: all 45 classrooms, IT equipment only</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict v-info">
+      <i class="fa-solid fa-circle-info"></i>
+      <div>Adding servers + HVAC (~55,000–60,000 kWh/yr running 24/7) brings the real centre total to <strong>~125,000–130,000 kWh/yr</strong> — consistent with ITB Leaks data: 12,836 kWh/month × 12 = 154,032 kWh/yr including solar contribution.</div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2: REAL INVENTORY ══ -->
+  <div class="p4-card">
+    <div class="card-title"><i class="fa-solid fa-server"></i> Real Equipment Inventory — What We Actually Found</div>
+
+    <p style="font-size:.83rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.65">
+      45 classrooms · average 20 PCs/classroom · <strong>900 active workstations total</strong>. Each station inspected against official spec sheets (Intel + NVIDIA datasheets at 50–70% educational load).
+    </p>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Model / Spec</th>
+          <th>Active (W)</th>
+          <th>Standby (W)</th>
+          <th>% of total active</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="bold">CPU</td>
+          <td>Intel Core i7 8th gen</td>
+          <td class="bold">65 W</td>
+          <td>4 W</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              37.6%
+              <div style="flex:1;background:#e2e8f0;border-radius:3px;height:8px"><div style="width:37.6%;height:100%;background:#3b5bdb;border-radius:3px"></div></div>
+            </div>
+          </td>
+          <td style="font-size:.72rem">Intel official spec</td>
+        </tr>
+        <tr style="background:#fff5f5">
+          <td class="bold" style="color:var(--danger)">GPU ⚠️</td>
+          <td style="color:var(--danger);font-weight:600">NVIDIA Quadro RTX 6 GB</td>
+          <td class="bold" style="color:var(--danger)">75 W</td>
+          <td style="color:var(--danger)">5 W</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              <strong style="color:var(--danger)">43.4%</strong>
+              <div style="flex:1;background:#e2e8f0;border-radius:3px;height:8px"><div style="width:43.4%;height:100%;background:#e03131;border-radius:3px"></div></div>
+            </div>
+          </td>
+          <td style="font-size:.72rem;color:var(--danger)">NVIDIA datasheet — NOT in calculator</td>
+        </tr>
+        <tr>
+          <td class="bold">RAM</td>
+          <td>32 GB DDR4</td>
+          <td class="bold">6 W</td>
+          <td>1 W</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              3.5%
+              <div style="flex:1;background:#e2e8f0;border-radius:3px;height:8px"><div style="width:3.5%;height:100%;background:#7048e8;border-radius:3px"></div></div>
+            </div>
+          </td>
+          <td style="font-size:.72rem">JEDEC standard</td>
+        </tr>
+        <tr>
+          <td class="bold">Storage</td>
+          <td>SSD 1 TB</td>
+          <td class="bold">3 W</td>
+          <td>0.5 W</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              1.7%
+              <div style="flex:1;background:#e2e8f0;border-radius:3px;height:8px"><div style="width:1.7%;height:100%;background:#0a9396;border-radius:3px"></div></div>
+            </div>
+          </td>
+          <td style="font-size:.72rem">Manufacturer spec</td>
+        </tr>
+        <tr>
+          <td class="bold">Monitor</td>
+          <td>24" IPS</td>
+          <td class="bold">22 W</td>
+          <td>0.5 W</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              12.7%
+              <div style="flex:1;background:#e2e8f0;border-radius:3px;height:8px"><div style="width:12.7%;height:100%;background:#339af0;border-radius:3px"></div></div>
+            </div>
+          </td>
+          <td style="font-size:.72rem">Label inspection</td>
+        </tr>
+        <tr>
+          <td class="bold">Keyboard + Mouse</td>
+          <td>USB peripherals</td>
+          <td class="bold">2 W</td>
+          <td>0.1 W</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              1.2%
+              <div style="flex:1;background:#e2e8f0;border-radius:3px;height:8px"><div style="width:1.2%;height:100%;background:#868e96;border-radius:3px"></div></div>
+            </div>
+          </td>
+          <td style="font-size:.72rem">Negligible</td>
+        </tr>
+        <tr class="total">
+          <td>TOTAL / workstation</td>
+          <td>—</td>
+          <td>173 W</td>
+          <td>11.1 W</td>
+          <td><strong>100%</strong></td>
+          <td>Field measurement</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- GPU impact bar -->
+    <div class="gpu-bar">
+      <div class="gpu-bar-title"><i class="fa-solid fa-triangle-exclamation"></i> The GPU Problem — 43% of total consumption, invisible in our calculator</div>
+      <div style="font-size:.78rem;color:#991b1b;margin-bottom:.75rem;line-height:1.6">
+        The calculator assumed ~100 W/station (no dedicated GPU). The Quadro RTX 6 GB alone adds 75 W per PC. With 900 workstations, this error multiplies enormously across the centre.
+      </div>
+      <div class="bar-label-row" style="margin-bottom:3px"><span>Calculator assumed</span><span style="color:var(--danger)">Real measured</span></div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:57.8%;background:linear-gradient(90deg,#339af0,#60a5fa)">100 W (calc)</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#e03131,#f87171)">173 W (real) — +73 W from GPU alone</div>
+      </div>
+      <div class="bar-label-row" style="margin-top:6px">
+        <span style="color:#1971c2;font-weight:700">~100 W assumed</span>
+        <span style="color:var(--danger);font-weight:700">173 W real · <strong>+73% underestimated</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3: SCHOOL CALENDAR ══ -->
+  <div class="p4-card">
+    <div class="card-title"><i class="fa-solid fa-calendar-days"></i> Real School Calendar — Not 365 Days/Year</div>
+
+    <p style="font-size:.83rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.65">
+      The calculator uses a static seasonal profile. The field audit applies the real school timetable: variable days/month, hours/day, active classrooms, and PC occupancy rate — matching the autumn-winter peak and spring decline observed at ITB.
+    </p>
+
+    <div class="formula">
+      <span class="f-label">Formula applied:</span>  Monthly consumption = (active_PCs × W_active × hours_use) + (total_PCs × W_standby × standby_hours)
+      <br><span class="f-comment">// Active PCs = classrooms_active × 20 PCs × occupancy_rate</span>
+      <br><span class="f-comment">// Standby hours = 24h − hours_use (PCs left on outside class hours)</span>
+    </div>
+
+    <table class="cal-table">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Days/month</th>
+          <th>Hours use/day</th>
+          <th>Active classrooms</th>
+          <th>PC occupancy</th>
+          <th>Active (kWh/mo)</th>
+          <th>Standby (kWh/mo)</th>
+          <th>Total monthly</th>
+          <th>CO₂ est.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="bold">Sep – Oct</td>
+          <td>20</td><td>7 h</td><td>35 / 45</td><td>78%</td>
+          <td class="bold">4,302 kWh</td><td>516 kWh</td>
+          <td class="bold">4,818 kWh<div class="kw-bar" style="width:42px"></div></td>
+          <td>1.16 t CO₂</td>
+        </tr>
+        <tr>
+          <td class="bold">Nov – Dec</td>
+          <td>18</td><td>7.5 h</td><td>45 / 45</td><td>90%</td>
+          <td class="bold" style="color:#1971c2">6,237 kWh</td><td>611 kWh</td>
+          <td class="bold" style="color:#1971c2">6,848 kWh<div class="kw-bar" style="width:60px;background:linear-gradient(90deg,#1971c2,#339af0)"></div></td>
+          <td>1.65 t CO₂</td>
+        </tr>
+        <tr>
+          <td class="bold">Jan – Feb</td>
+          <td>19</td><td>7.5 h</td><td>45 / 45</td><td>85%</td>
+          <td class="bold" style="color:#1971c2">5,951 kWh</td><td>625 kWh</td>
+          <td class="bold" style="color:#1971c2">6,576 kWh<div class="kw-bar" style="width:57px;background:linear-gradient(90deg,#1971c2,#339af0)"></div></td>
+          <td>1.58 t CO₂</td>
+        </tr>
+        <tr>
+          <td class="bold">Mar – Apr</td>
+          <td>18</td><td>7 h</td><td>40 / 45</td><td>80%</td>
+          <td class="bold">4,447 kWh</td><td>535 kWh</td>
+          <td class="bold">4,982 kWh<div class="kw-bar" style="width:43px"></div></td>
+          <td>1.20 t CO₂</td>
+        </tr>
+        <tr>
+          <td class="bold">May – Jun</td>
+          <td>17</td><td>6.5 h</td><td>38 / 45</td><td>72%</td>
+          <td class="bold">3,424 kWh</td><td>458 kWh</td>
+          <td class="bold">3,882 kWh<div class="kw-bar" style="width:34px"></div></td>
+          <td>0.93 t CO₂</td>
+        </tr>
+        <tr class="summer">
+          <td class="bold">Jul – Aug</td>
+          <td>0</td><td>—</td><td>—</td><td>0%</td>
+          <td>0 kWh</td><td>0 kWh</td><td>0 kWh</td><td>0 t CO₂</td>
+        </tr>
+        <tr class="total-r">
+          <td>ANNUAL TOTAL</td>
+          <td colspan="4">—</td>
+          <td>~58,700 kWh</td><td>~6,900 kWh</td>
+          <td>~65,600 kWh</td>
+          <td>~15.8 t CO₂</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:1rem">
+      <div class="verdict v-purple">
+        <i class="fa-solid fa-server"></i>
+        <div><strong>Important note:</strong> The 65,600 kWh/yr covers IT workstations only. Adding the server room (~55,000–60,000 kWh/yr, 24/7) and HVAC not synchronised with real occupancy brings the total centre figure to <strong>~125,000–130,000 kWh/yr</strong>, consistent with ITB Leaks invoice data.</div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div style="margin-top:1.2rem">
+      <div style="font-size:.75rem;font-weight:600;color:var(--text-muted);margin-bottom:.6rem;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:1px">Monthly consumption — Real audit vs Calculator projection</div>
+      <div class="chart-wrap">
+        <canvas id="mainChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4: HEAD TO HEAD ══ -->
+  <div class="p4-card">
+    <div class="card-title"><i class="fa-solid fa-scale-balanced"></i> Calculator vs. Reality — Full Comparison</div>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:20%">Parameter</th>
+          <th style="width:18%">Calculator (JS)</th>
+          <th style="width:18%">Real Audited Data</th>
+          <th style="width:10%">Deviation</th>
+          <th style="width:34%">Why do they differ?</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr>
+          <td><div class="bold">⚡ Total electricity (PCs)</div><small style="font-size:.65rem;color:var(--text-faint)">Annual projection</small></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1971c2">48,946 kWh/yr</span></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--success)">~65,600 kWh/yr</span><br><span style="font-size:.65rem;color:var(--text-faint)">(PCs only, school calendar)</span></td>
+          <td><span class="badge b-err">+34%</span></td>
+          <td style="font-size:.75rem;color:var(--text-muted);line-height:1.6"><strong style="color:var(--text)">GPU not modelled.</strong> The calculator assumed ~100 W/station without dedicated GPU. The Quadro RTX 6 GB adds 75 W per PC. With 900 workstations this gap compounds to +16,654 kWh/yr difference.</td>
+        </tr>
+
+        <tr style="background:#fff5f5">
+          <td><div class="bold" style="color:var(--danger)">🖥️ Consumption per station</div><small style="font-size:.65rem;color:var(--text-faint)">Watts per workstation</small></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1971c2">~100 W</span><br><span style="font-size:.65rem;color:var(--text-faint)">(assumed, no GPU)</span></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--danger)">173 W</span><br><span style="font-size:.65rem;color:var(--text-faint)">(measured, with Quadro RTX)</span></td>
+          <td><span class="badge b-err">+73%</span></td>
+          <td style="font-size:.75rem;color:var(--text-muted);line-height:1.6"><strong style="color:var(--danger)">Critical finding.</strong> The GPU Quadro RTX 6 GB represents 43% of total station consumption. This component was completely absent from the calculator's assumed baseline. Replacing old GPU-less specs with real inspected hardware reveals the true picture.</td>
+        </tr>
+
+        <tr>
+          <td><div class="bold">🏢 Full centre total</div><small style="font-size:.65rem;color:var(--text-faint)">PCs + servers + HVAC</small></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1971c2">48,946 kWh/yr</span><br><span style="font-size:.65rem;color:var(--text-faint)">(one meter scope)</span></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--success)">~125,000–130,000 kWh/yr</span><br><span style="font-size:.65rem;color:var(--text-faint)">(PCs + servers + HVAC)</span></td>
+          <td><span class="badge b-err">+134%</span></td>
+          <td style="font-size:.75rem;color:var(--text-muted);line-height:1.6"><strong style="color:var(--text)">Scope mismatch — not an error.</strong> The calculator uses one Naturgy invoice (one meter). The real centre has multiple meters covering classrooms, server room (24/7, ~57,500 kWh/yr), and HVAC. Both figures are correct — they cover different scopes.</td>
+        </tr>
+
+        <tr>
+          <td><div class="bold">☀️ Solar production</div><small style="font-size:.65rem;color:var(--text-faint)">Plant Report Jan-25</small></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--text-faint)">Not modelled</span></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#f59f00">976.7 kWh/month</span><br><span style="font-size:.65rem;color:var(--text-faint)">30.94 kWp installed</span></td>
+          <td><span class="badge b-new">🆕 New</span></td>
+          <td style="font-size:.75rem;color:var(--text-muted);line-height:1.6"><strong style="color:var(--text)">Hidden benefit discovered.</strong> The ITB already has solar panels producing 977 kWh/month, saving 0.462 t CO₂/month. Our measure m4 "Solar Expansion" models a future increase — but the existing production wasn't integrated in v1 of the calculator.</td>
+        </tr>
+
+        <tr>
+          <td><div class="bold">🔌 Standby waste</div><small style="font-size:.65rem;color:var(--text-faint)">PCs on outside class hours</small></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--text-faint)">Not counted</span><br><span style="font-size:.65rem;color:var(--text-faint)">(measure m1 addresses it)</span></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--danger)">~6,900 kWh/yr</span><br><span style="font-size:.65rem;color:var(--text-faint)">11.1 W × 900 PCs</span></td>
+          <td><span class="badge b-err">Ignored</span></td>
+          <td style="font-size:.75rem;color:var(--text-muted);line-height:1.6"><strong style="color:var(--text)">Now quantified.</strong> 900 PCs at 11.1 W standby across non-class hours = 6,900 kWh/yr wasted = <strong>~1,242 €/yr</strong> for zero benefit. Our IoT Audit measure (m1, −4%) directly targets this. The audit confirms −4% is actually conservative.</td>
+        </tr>
+
+        <tr>
+          <td><div class="bold">🧹 Cleaning cost</div><small style="font-size:.65rem;color:var(--text-faint)">Invoice F055</small></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1971c2">3,805 €/month</span><br><span style="font-size:.65rem;color:var(--text-faint)">(full service, dataclean.json)</span></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--success)">750.26 €/invoice</span><br><span style="font-size:.65rem;color:var(--text-faint)">(supplies only, Jun 2024)</span></td>
+          <td><span class="badge b-warn">−80%</span></td>
+          <td style="font-size:.75rem;color:var(--text-muted);line-height:1.6"><strong style="color:var(--text)">Category mixing.</strong> The calculator used the full cleaning contract (staff wages + supplies). Invoice F055 only shows consumables (paper, bags, soap). Staff labour (~3,055 €/month) is a separate contract. Both are real — they measure different cost categories.</td>
+        </tr>
+
+        <tr>
+          <td><div class="bold">💧 Water consumption</div><small style="font-size:.65rem;color:var(--text-faint)">Aigues Barcelona 2024</small></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1971c2">119.7 m³/month</span></td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--success)">53–58 m³/period</span><br><span style="font-size:.65rem;color:var(--text-faint)">(2-month billing cycles)</span></td>
+          <td><span class="badge b-warn">~±15%</span></td>
+          <td style="font-size:.75rem;color:var(--text-muted);line-height:1.6"><strong style="color:var(--text)">Billing period mismatch.</strong> Real invoices cover 2-month periods. Dividing: 58 m³ ÷ 2 = ~29 m³/month — significantly below our 119.7 baseline. Seasonal peaks (summer irrigation) in the baseline period explain the gap. Fix: average 6 full-year invoices.</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══ SECTION 5: KEY METRICS ══ -->
+  <div class="p4-card">
+    <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Key Findings — Numbers That Matter</div>
+    <div class="g4">
+      <div class="met" style="border-color:var(--danger)">
+        <div class="met-lbl">GPU underestimate / station</div>
+        <div class="met-val">+73<span class="met-unit">%</span></div>
+        <div class="met-sub">100 W assumed → 173 W real</div>
+        <div class="met-badge" style="color:var(--danger)">⚠️ Critical finding</div>
+      </div>
+      <div class="met" style="border-color:var(--danger)">
+        <div class="met-lbl">Standby waste / year</div>
+        <div class="met-val">6,900<span class="met-unit">kWh</span></div>
+        <div class="met-sub">= ~1,242 €/yr for zero output</div>
+        <div class="met-badge" style="color:var(--danger)">🔌 Fix: WoL + GPO</div>
+      </div>
+      <div class="met" style="border-color:#f59f00">
+        <div class="met-lbl">Solar already producing</div>
+        <div class="met-val">976.7<span class="met-unit">kWh/mo</span></div>
+        <div class="met-sub">0.462 t CO₂ saved/month</div>
+        <div class="met-badge" style="color:#f59f00">☀️ Not in calculator v1</div>
+      </div>
+      <div class="met" style="border-color:var(--success)">
+        <div class="met-lbl">Electricity baseline match</div>
+        <div class="met-val">100<span class="met-unit">%</span></div>
+        <div class="met-sub">12,836 kWh — exact invoice match</div>
+        <div class="met-badge" style="color:var(--success)">✅ Validated</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 6: WHY THEY DIFFER ══ -->
+  <div class="p4-card">
+    <div class="card-title"><i class="fa-solid fa-magnifying-glass"></i> Root Cause Analysis — Why Do the Numbers Differ?</div>
+
+    <div class="verdict v-err">
+      <i class="fa-solid fa-microchip"></i>
+      <div><strong>Cause 1 — Missing GPU in the calculator model (+73% per station):</strong><br>
+      The original calculator assumed a generic workstation without a dedicated GPU. The real audit found every workstation has a Quadro RTX 6 GB drawing 75 W. This single omission accounts for most of the per-station gap. With 900 PCs, this error scales to ~16,654 kWh/yr uncounted electricity.</div>
+    </div>
+
+    <div class="verdict v-info">
+      <i class="fa-solid fa-ruler-combined"></i>
+      <div><strong>Cause 2 — Different scope (one meter vs. whole building):</strong><br>
+      The Naturgy invoice covers one electricity meter — one sector of the building. The full centre has multiple meters including the server room (24/7) and HVAC. Neither figure is wrong; they just measure different parts of the same building. The 134% gap between 48,946 kWh (one meter) and 125,000+ kWh (full centre) is expected and correct.</div>
+    </div>
+
+    <div class="verdict v-warn">
+      <i class="fa-solid fa-calendar-xmark"></i>
+      <div><strong>Cause 3 — Billing period and seasonal mismatch (water):</strong><br>
+      Water is billed every 2 months by Aigues de Barcelona. Our calculator uses monthly values derived from a single high-consumption period. The real average (29 m³/month from invoice) vs our baseline (119.7 m³/month) suggests we captured a summer peak. Fix: use 12-month average across all invoices for more accurate baseline.</div>
+    </div>
+
+    <div class="verdict v-purple">
+      <i class="fa-solid fa-boxes-stacked"></i>
+      <div><strong>Cause 4 — Category mixing (cleaning −80% apparent reduction):</strong><br>
+      The cleaning figure in dataclean.json included the full professional service contract (staff wages + consumables = 3,805 €). Invoice F055 only shows supplies (paper, soap, bags = 750.26 €). Both are real values — they capture different cost components. The calculator should split these into two separate indicators.</div>
+    </div>
+
+    <div class="verdict v-ok">
+      <i class="fa-solid fa-solar-panel"></i>
+      <div><strong>Cause 5 — Invisible infrastructure (solar panels, standby):</strong><br>
+      The biggest audit surprise: 30.94 kWp of solar panels already installed and producing 977 kWh/month were completely absent from calculator v1. Likewise, 6,900 kWh/yr of standby waste was known conceptually (measure m1 targets it) but never quantified until we counted 900 PCs × 11.1 W × real standby hours. The audit made the invisible visible.</div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 7: PROTOCOL SEGUNDA VIDA ══ -->
+  <div class="p4-card">
+    <div class="card-title"><i class="fa-solid fa-recycle"></i> 4.2 · Circular Economy Protocol — Repair vs. Replace</div>
+
+    <p style="font-size:.83rem;color:var(--text-muted);margin-bottom:1.1rem;line-height:1.65">
+      After auditing the workstations, we analysed units scheduled for replacement due to "obsolescence". Our conclusion: <strong>repair is the smartest decision</strong> for three key reasons.
+    </p>
+
+    <div class="g3" style="margin-bottom:1.1rem">
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:1rem">
+        <div style="font-size:.8rem;font-weight:700;color:#166534;margin-bottom:.4rem"><i class="fa-solid fa-leaf"></i> Environmental</div>
+        <div style="font-size:.75rem;color:#14532d;line-height:1.6">Manufacturing a new PC emits up to <strong>400 kg CO₂</strong>. Replacing functional units wastes the CO₂ already embedded and triggers new extraction of critical minerals.</div>
+      </div>
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem">
+        <div style="font-size:.8rem;font-weight:700;color:#1e40af;margin-bottom:.4rem"><i class="fa-solid fa-coins"></i> Economic</div>
+        <div style="font-size:.75rem;color:#1e3a8a;line-height:1.6">New equivalent PC: <strong>€1,000–1,200</strong>. Full service (cleaning, thermal paste, RAM): <strong>€15–40</strong>. Extends useful life 3–5 years with minimal investment.</div>
+      </div>
+      <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:1rem">
+        <div style="font-size:.8rem;font-weight:700;color:#581c87;margin-bottom:.4rem"><i class="fa-solid fa-terminal"></i> Technical</div>
+        <div style="font-size:.75rem;color:#4c1d95;line-height:1.6">70% of slowness cases are software, not hardware. Installing <strong>Debian 12 or Ubuntu</strong> restores full performance for programming and virtualisation tasks at ITB.</div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num" style="background:#3b5bdb">1</div>
+        <div>
+          <div class="step-title">Diagnosis — Benchmark the hardware</div>
+          <div class="step-body">Run CrystalDisk + MemTest86 to assess component health. If performance > 70% → repair candidate. If motherboard or GPU has irreparable failure → route to authorised WEEE manager.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:#0a9396">2</div>
+        <div>
+          <div class="step-title">Intervention — 45 minutes, €8 cost</div>
+          <div class="step-body">Clean heatsinks, replace thermal paste, install Debian 12. Verified: optimal performance for programming and virtualisation. Total cost: <strong>€8 in materials + 45 min ASIX student time</strong>.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:#2f9e44">3</div>
+        <div>
+          <div class="step-title">Redeployment — Match hardware to task</div>
+          <div class="step-body">Repaired units with Quadro RTX GPU redeployed to 3D render labs to maximise GPU value. Avoids buying specialised workstations. Circular reassignment based on capability audit.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:#e03131">4</div>
+        <div>
+          <div class="step-title">Circular Closure — Nothing goes to landfill</div>
+          <div class="step-body">Unsalvageable units: disassemble and inventory healthy components (SSD, RAM, PSU) as spare parts. Irreparable hardware delivered to authorised RAEE waste manager with legal destruction certificate.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict v-ok" style="margin-top:1rem">
+      <i class="fa-solid fa-chart-line"></i>
+      <div><strong>Centre-wide impact:</strong> Applying this protocol to all ITB workstations could reduce hardware spend by <strong>70%</strong> and save up to <strong>54 tonnes of CO₂/year</strong> vs. a full replacement cycle. Not just savings — responsibility.</div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 8: CONCLUSIONS ══ -->
+  <div class="p4-card">
+    <div class="card-title"><i class="fa-solid fa-flag-checkered"></i> Conclusions — What the Audit Proved</div>
+
+    <div class="conc-grid">
+      <div class="conc ok">
+        <div class="conc-title" style="color:#166534"><i class="fa-solid fa-circle-check"></i> Where the calculator is reliable</div>
+        <div class="conc-body">The electricity baseline (12,836 kWh from Naturgy invoice) matches real data exactly. The seasonal profile correctly captures school building behaviour. Measure reduction percentages (−4% to −18%) are grounded in real industry benchmarks and confirmed by the audit. <strong>As a planning and projection tool, the calculator is valid.</strong></div>
+      </div>
+      <div class="conc err">
+        <div class="conc-title" style="color:#991b1b"><i class="fa-solid fa-triangle-exclamation"></i> Where the calculator was wrong</div>
+        <div class="conc-body">The assumed 100 W/station without GPU caused a +73% underestimate per workstation. Standby waste (6,900 kWh/yr) was invisible. The full centre scope (servers + HVAC) was not captured. Cleaning cost mixed two different budget categories. <strong>These are fixable with real invoice data and hardware inspection.</strong></div>
+      </div>
+      <div class="conc purple">
+        <div class="conc-title" style="color:#5b21b6"><i class="fa-solid fa-eye-slash"></i> What only the audit revealed</div>
+        <div class="conc-body">The 30.94 kWp solar installation producing 977 kWh/month (saving 5.54 t CO₂/yr) was completely invisible in the calculator. The Quadro RTX GPU in every workstation was undiscovered. The real school calendar (variable occupancy, 0% July–August) differs significantly from a flat annual model. <strong>Field audit made the invisible visible.</strong></div>
+      </div>
+      <div class="conc blue">
+        <div class="conc-title" style="color:#1e40af"><i class="fa-solid fa-rocket"></i> Top recommendations</div>
+        <div class="conc-body"><strong>1.</strong> Deploy Wake-on-LAN + GPO shutdown scripts (€0, immediate): eliminates 6,900 kWh/yr standby waste.<br><strong>2.</strong> Maximise solar panel use: schedule high-load tasks during photovoltaic peak hours.<br><strong>3.</strong> Update calculator baseline to 173 W/station with GPU.<br><strong>4.</strong> Apply Circular Protocol to all scheduled replacements.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<footer class="site-footer">
+  ITB Sustainability Project · Phase 4 · Field Audit &amp; Circular Prototyping · 2026 · Walid &amp; Roger · Group 7
+</footer>
+
+<script>
+// Chart: Real audit monthly vs Calculator seasonal
+const months = ['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+
+const realData = [4818, 4818, 6848, 6848, 6576, 6576, 4982, 4982, 3882, 3882, 0, 0];
+
+const rawProfile = [1.10,1.55,1.20,0.95,0.85,0.90,0.45,0.12,1.05,1.10,1.15,1.55];
+const avg = rawProfile.reduce((a,b)=>a+b,0)/rawProfile.length;
+const seasonal = rawProfile.map(v=>v/avg);
+const sepStart = [8,9,10,11,0,1,2,3,4,5,6,7];
+const calcData = sepStart.map(i => +(4078.8 * seasonal[i]).toFixed(0));
+
+const ctx = document.getElementById('mainChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label: 'Calculator (JS projection)',
+        data: calcData,
+        backgroundColor: 'rgba(51,154,240,0.5)',
+        borderColor: '#339af0',
+        borderWidth: 1.5,
+        borderRadius: 4,
+        order: 2
+      },
+      {
+        label: 'Real audit (field measurement)',
+        data: realData,
+        backgroundColor: 'rgba(47,158,68,0.45)',
+        borderColor: '#2f9e44',
+        borderWidth: 1.5,
+        borderRadius: 4,
+        order: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: { font: { family: "'JetBrains Mono', monospace", size: 10 }, color: '#5c6b82', padding: 16 }
+      },
+      tooltip: {
+        backgroundColor: '#0d1f4e',
+        titleColor: '#9aacbf',
+        bodyColor: '#e2e8f0',
+        padding: 10,
+        cornerRadius: 8,
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()} kWh`,
+          afterBody: items => {
+            if (items.length < 2) return [];
+            const diff = items[1].parsed.y - items[0].parsed.y;
+            const pct = items[0].parsed.y > 0 ? ((diff / items[0].parsed.y) * 100).toFixed(0) : 0;
+            if (diff === 0) return [];
+            return ['', `  Real vs Calc: ${diff > 0 ? '+' : ''}${diff.toLocaleString()} kWh (${pct > 0 ? '+' : ''}${pct}%)`];
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: '#eef1f7' },
+        ticks: { font: { size: 10, family: "'JetBrains Mono', monospace" }, color: '#9aacbf' }
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: '#eef1f7' },
+        ticks: {
+          font: { size: 10, family: "'JetBrains Mono', monospace" },
+          color: '#9aacbf',
+          callback: v => v.toLocaleString() + ' kWh'
+        }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

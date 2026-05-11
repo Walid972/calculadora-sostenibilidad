@@ -334,3 +334,4 @@ window.ITBCalc = {
     resetAll:    () => { active.clear(); updateAll(); },
     getActiveCount: () => active.size
 };
+
